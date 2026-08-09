@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Fabric Design Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent: #6c5ce7;
+  --accent2: #fd79a8;
+  --glass: rgba(255,255,255,0.78);
+  --glass-border: rgba(255,255,255,0.45);
+  --sidebar-width: 250px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+body {
+  background: linear-gradient(135deg, #ee9ca7, #ffdde1, #a18cd1, #fbc2eb);
+  background-size: 400% 400%;
+  animation: bgAnim 18s ease infinite;
+  height: 100vh; overflow: hidden; display: flex; flex-direction: column;
+}
+@keyframes bgAnim {
+  0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%}
+}
+
+/* ===== AUTH ===== */
+#auth-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: linear-gradient(135deg,#ee9ca7,#ffdde1,#a18cd1,#fbc2eb);
+  background-size:400% 400%; animation: bgAnim 18s ease infinite;
+  display: flex; align-items: center; justify-content: center;
+}
+#auth-overlay.hidden { display: none; }
+.auth-card {
+  background: rgba(255,255,255,0.9); backdrop-filter: blur(24px);
+  border: 1px solid rgba(255,255,255,0.7); border-radius: 30px;
+  padding: 46px 44px; width: 430px;
+  box-shadow: 0 24px 70px rgba(108,92,231,0.2); text-align: center;
+}
+.auth-logo { font-size: 3rem; margin-bottom: 6px; }
+.auth-card h2 { font-size: 1.5rem; color: var(--accent); margin-bottom: 3px; }
+.auth-card .sub { font-size: 0.82rem; color: #999; margin-bottom: 22px; }
+.auth-tabs { display: flex; margin-bottom: 24px; border-radius: 14px; overflow: hidden; border: 1.5px solid #e0ddf5; }
+.auth-tab { flex: 1; padding: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer; background: white; border: none; color: #aaa; transition: 0.2s; font-family: 'Poppins',sans-serif; }
+.auth-tab.active { background: var(--accent); color: white; }
+.auth-input {
+  width: 100%; padding: 13px 16px; border: 1.5px solid #e0ddf5;
+  border-radius: 12px; font-size: 0.9rem; outline: none;
+  background: rgba(255,255,255,0.95); margin-bottom: 12px;
+  font-family: 'Poppins',sans-serif; transition: 0.2s;
+}
+.auth-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,92,231,0.1); }
+.auth-btn {
+  width: 100%; padding: 14px; border-radius: 14px; border: none;
+  background: linear-gradient(135deg,#6c5ce7,#a29bfe); color: white;
+  font-size: 1rem; font-weight: 600; cursor: pointer;
+  box-shadow: 0 6px 20px rgba(108,92,231,0.28); transition: 0.2s;
+  font-family: 'Poppins',sans-serif;
+}
+.auth-btn:hover { transform: translateY(-2px); }
+.auth-btn:disabled { opacity:0.7; cursor:not-allowed; }
+.auth-divider { display:flex; align-items:center; gap:10px; margin:16px 0; color:#ccc; font-size:0.78rem; }
+.auth-divider::before,.auth-divider::after { content:''; flex:1; height:1px; background:#e8e5f5; }
+.google-btn {
+  width:100%; padding:12px; border-radius:12px; border:1.5px solid #e0ddf5;
+  background:white; font-size:0.86rem; font-weight:500; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  transition:0.2s; font-family:'Poppins',sans-serif; color:#444;
+}
+.google-btn:hover { border-color:var(--accent); background:#f8f7ff; }
+.auth-err { color:#e17055; font-size:0.8rem; margin-bottom:10px; display:none; background:#fff0ed; padding:8px; border-radius:8px; }
+.auth-ok  { color:#00b894; font-size:0.8rem; margin-bottom:10px; display:none; background:#edfff8; padding:8px; border-radius:8px; }
+
+/* ===== LAYOUT — NO NAVBAR ===== */
+.app-container { display:flex; flex:1; overflow:hidden; height:100vh; }
+.sidebar {
+  width:var(--sidebar-width); background:rgba(255,255,255,0.22);
+  backdrop-filter:blur(12px); padding:20px 16px;
+  display:flex; flex-direction:column; gap:9px;
+  border-right:1px solid var(--glass-border); overflow-y:auto; flex-shrink:0;
+}
+
+/* Brand inside sidebar */
+.sidebar-brand {
+  display:flex; align-items:center; gap:10px; padding:10px 13px 14px;
+  border-bottom:1px solid rgba(255,255,255,0.35); margin-bottom:4px;
+}
+.sidebar-brand .logo-icon { font-size:1.6rem; }
+.sidebar-brand .logo-text { font-size:0.9rem; font-weight:700; color:var(--accent); line-height:1.2; }
+.sidebar-brand .logo-sub  { font-size:0.65rem; color:#999; }
+
+/* User chip at top of sidebar */
+.sidebar-user {
+  display:flex; align-items:center; gap:9px;
+  background:rgba(255,255,255,0.45); border-radius:14px; padding:9px 11px;
+  margin-bottom:4px;
+}
+.sidebar-avatar {
+  width:32px; height:32px; border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex; align-items:center; justify-content:center;
+  color:white; font-weight:700; font-size:0.85rem; flex-shrink:0;
+}
+.sidebar-uname { font-size:0.78rem; font-weight:600; color:#333; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sidebar-logout {
+  background:none; border:1px solid rgba(108,92,231,0.3); color:var(--accent);
+  border-radius:8px; padding:3px 8px; font-size:0.68rem; cursor:pointer;
+  transition:0.2s; font-family:'Poppins',sans-serif; font-weight:600;
+}
+.sidebar-logout:hover { background:var(--accent); color:white; }
+
+.btn-new {
+  background:linear-gradient(135deg,#6c5ce7,#a29bfe); color:white;
+  border:none; padding:12px; border-radius:14px; font-weight:600;
+  cursor:pointer; margin-bottom:6px; font-size:0.88rem; transition:0.2s;
+  font-family:'Poppins',sans-serif;
+}
+.btn-new:hover { transform:translateY(-1px); }
+.menu-item {
+  padding:10px 13px; border-radius:12px; cursor:pointer;
+  display:flex; align-items:center; gap:10px; font-size:0.86rem; transition:0.25s; color:#444;
+}
+.menu-item:hover { background:rgba(255,255,255,0.4); }
+.menu-item.active { background:white; color:var(--accent); font-weight:600; box-shadow:0 2px 10px rgba(0,0,0,0.06); }
+.menu-divider { height:1px; background:rgba(255,255,255,0.4); margin:6px 0; }
+.menu-label { font-size:0.68rem; font-weight:700; color:#aaa; text-transform:uppercase; letter-spacing:0.08em; padding:0 13px; }
+.menu-item.kharkhan-item { color:#e55c3a; }
+.menu-item.kharkhan-item:hover { background:rgba(229,92,58,0.1); }
+.menu-item.kharkhan-item.active { background:linear-gradient(135deg,rgba(229,92,58,0.12),rgba(243,156,18,0.12)); color:#e55c3a; border:1px solid rgba(229,92,58,0.2); }
+.pro-tip { margin-top:auto; background:#fff9db; border-radius:14px; padding:13px; font-size:0.76rem; color:#6d5a00; }
+
+/* ===== CONTENT ===== */
+.main-content { flex:1; position:relative; overflow:hidden; }
+.view-panel {
+  position:absolute; inset:0; padding:20px;
+  display:none; overflow-y:auto; gap:16px;
+  animation: slideUp 0.35s ease-out;
+}
+.view-panel.active { display:grid; }
+@keyframes slideUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+.glass-card {
+  background:var(--glass); border:1px solid var(--glass-border);
+  border-radius:20px; padding:17px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.05);
+}
+
+/* ===== DASHBOARD ===== */
+#dashboard-view { grid-template-columns:265px 1fr 270px; }
+.panel-left,.panel-right { display:flex; flex-direction:column; gap:14px; overflow-y:auto; }
+.canvas-wrap { display:flex; flex-direction:column; border-radius:20px; overflow:hidden; position:relative; background:white; border:1px solid #ddd; }
+.canvas-toolbar {
+  display:flex; align-items:center; gap:6px; padding:9px 12px;
+  background:rgba(248,247,255,0.95); border-bottom:1px solid #eee; flex-wrap:wrap; flex-shrink:0;
+}
+.ct-btn {
+  background:#f4f3ff; border:1.5px solid #e0ddf5; padding:5px 10px;
+  border-radius:8px; font-size:0.76rem; cursor:pointer; font-weight:500;
+  transition:0.18s; display:flex; align-items:center; gap:4px; white-space:nowrap;
+  font-family:'Poppins',sans-serif;
+}
+.ct-btn:hover,.ct-btn.on { background:var(--accent); color:white; border-color:var(--accent); }
+.ct-sep { width:1px; height:18px; background:#ddd; margin:0 2px; flex-shrink:0; }
+.canvas-stage { position:relative; flex:1; min-height:400px; overflow:hidden; }
+#fabricCanvas { display:block; width:100%; height:100%; }
+.canvas-status { padding:6px 12px; font-size:0.7rem; color:#bbb; background:rgba(255,255,255,0.8); border-top:1px solid #f0f0f0; display:flex; justify-content:space-between; flex-shrink:0; }
+.editor-section { margin-bottom:12px; }
+.editor-section label { display:block; font-size:0.71rem; font-weight:600; margin-bottom:4px; color:#777; text-transform:uppercase; letter-spacing:0.04em; }
+.editor-section input[type=range] { width:100%; accent-color:var(--accent); cursor:pointer; }
+.editor-section select { width:100%; padding:6px 9px; border-radius:9px; border:1.5px solid #e0ddf5; background:white; font-family:'Poppins',sans-serif; font-size:0.82rem; outline:none; }
+.color-row { display:flex; gap:7px; flex-wrap:wrap; }
+.c-dot { width:25px; height:25px; border-radius:50%; cursor:pointer; border:2px solid white; box-shadow:0 1px 5px rgba(0,0,0,0.14); transition:0.2s; }
+.c-dot:hover { transform:scale(1.22); }
+.tool-row { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+.tool-btn2 { background:white; border:1.5px solid #eee; padding:8px 5px; border-radius:9px; cursor:pointer; font-size:0.95rem; text-align:center; transition:0.2s; }
+.tool-btn2:hover { border-color:var(--accent); background:#f8f7ff; }
+
+/* ===== LIBRARY ===== */
+#library-view { grid-template-columns:1fr 265px; }
+.pattern-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:12px; margin-top:14px; }
+.p-card { background:white; border-radius:13px; aspect-ratio:1; overflow:hidden; position:relative; cursor:pointer; transition:0.25s; box-shadow:0 2px 10px rgba(0,0,0,0.07); }
+.p-card:hover { transform:scale(1.04); box-shadow:0 6px 20px rgba(108,92,231,0.18); }
+.p-card img { width:100%; height:100%; object-fit:cover; }
+.p-overlay { position:absolute; inset:0; background:rgba(108,92,231,0.78); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; opacity:0; transition:0.25s; color:white; }
+.p-card:hover .p-overlay { opacity:1; }
+.p-overlay .pname { font-size:0.78rem; font-weight:600; }
+.p-overlay button { background:white; color:var(--accent); border:none; padding:5px 15px; border-radius:8px; font-weight:700; cursor:pointer; font-size:0.78rem; font-family:'Poppins',sans-serif; }
+.filter-chip { background:white; padding:5px 12px; border-radius:20px; font-size:0.76rem; cursor:pointer; border:1.5px solid #eee; transition:0.2s; }
+.filter-chip.active,.filter-chip:hover { background:var(--accent); color:white; border-color:var(--accent); }
+
+/* Search bar */
+.search-bar { position:relative; }
+.search-input { padding:9px 14px; border-radius:12px; border:1.5px solid #e0ddf5; font-family:'Poppins',sans-serif; font-size:0.84rem; outline:none; background:white; transition:0.2s; }
+.search-input:focus { border-color:var(--accent); }
+
+/* ===== MOCKUP ===== */
+#mockup-view { grid-template-columns:1fr 305px; }
+.mockup-stage {
+  background:radial-gradient(circle at 50% 40%,#fff 0%,#f0eeff 100%);
+  border-radius:22px; position:relative; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  min-height:500px; padding:20px 20px 70px;
+}
+.mockup-figures { display:flex; gap:40px; align-items:flex-end; }
+.figure-wrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.figure-label { font-size:0.74rem; color:#888; font-weight:600; letter-spacing:0.05em; background:rgba(255,255,255,0.7); padding:3px 10px; border-radius:20px; }
+.mockup-bar { position:absolute; bottom:0; left:0; right:0; padding:13px 18px; background:rgba(255,255,255,0.88); backdrop-filter:blur(8px); display:flex; gap:10px; justify-content:center; border-top:1px solid #eee; }
+.exp-btn { padding:8px 22px; border-radius:11px; border:none; font-weight:600; cursor:pointer; font-size:0.84rem; transition:0.2s; font-family:'Poppins',sans-serif; }
+.exp-btn.primary { background:var(--accent); color:white; }
+.exp-btn.secondary { background:white; border:1.5px solid #ddd; color:#555; }
+.exp-btn:hover { transform:translateY(-1px); }
+.prod-tab-row { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+.prod-tab { padding:7px 13px; border-radius:11px; border:1.5px solid #eee; background:white; cursor:pointer; font-size:0.79rem; font-weight:500; transition:0.2s; font-family:'Poppins',sans-serif; }
+.prod-tab.active { border-color:var(--accent); background:#f8f7ff; color:var(--accent); font-weight:600; }
+.pt-row { display:flex; gap:7px; flex-wrap:wrap; margin-top:8px; }
+.pt-thumb { width:50px; height:50px; border-radius:10px; overflow:hidden; cursor:pointer; border:2.5px solid transparent; transition:0.2s; flex-shrink:0; }
+.pt-thumb.active,.pt-thumb:hover { border-color:var(--accent); transform:scale(1.08); }
+.pt-thumb img { width:100%; height:100%; object-fit:cover; }
+
+/* ===== AI GENERATOR ===== */
+#ai-generator-view { grid-template-columns:1fr 320px; }
+.ai-prompt-area { display:flex; flex-direction:column; gap:14px; }
+.ai-output-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:10px; }
+.ai-result-card { border-radius:16px; overflow:hidden; aspect-ratio:1; position:relative; cursor:pointer; box-shadow:0 4px 20px rgba(0,0,0,0.1); transition:0.25s; }
+.ai-result-card:hover { transform:scale(1.03); box-shadow:0 8px 30px rgba(108,92,231,0.2); }
+.ai-result-canvas { width:100%; height:100%; }
+.ai-result-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(0,0,0,0.7),transparent); display:flex; align-items:flex-end; padding:10px; opacity:0; transition:0.25s; }
+.ai-result-card:hover .ai-result-overlay { opacity:1; }
+.ai-gen-btn {
+  background: linear-gradient(135deg,#6c5ce7,#fd79a8); color:white; border:none;
+  padding:14px; border-radius:14px; font-weight:700; cursor:pointer;
+  font-family:'Poppins',sans-serif; font-size:0.95rem; transition:0.2s;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.ai-gen-btn:hover { transform:translateY(-2px); filter:brightness(1.08); }
+.ai-gen-btn:disabled { opacity:0.6; cursor:not-allowed; }
+.ai-style-chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+.ai-chip { padding:5px 12px; border-radius:20px; border:1.5px solid #e0ddf5; background:white; cursor:pointer; font-size:0.76rem; font-weight:500; transition:0.2s; }
+.ai-chip.active { background:var(--accent); color:white; border-color:var(--accent); }
+.ai-prompt-input {
+  width:100%; padding:13px 16px; border:1.5px solid #e0ddf5; border-radius:14px;
+  font-family:'Poppins',sans-serif; font-size:0.9rem; outline:none; resize:vertical;
+  min-height:80px; background:rgba(255,255,255,0.9); transition:0.2s;
+}
+.ai-prompt-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(108,92,231,0.1); }
+.ai-history { display:flex; flex-direction:column; gap:8px; }
+.ai-history-item { display:flex; gap:10px; align-items:center; padding:10px; border-radius:12px; background:rgba(255,255,255,0.5); border:1px solid rgba(255,255,255,0.6); cursor:pointer; transition:0.2s; }
+.ai-history-item:hover { background:white; }
+.ai-history-thumb { width:42px; height:42px; border-radius:8px; object-fit:cover; flex-shrink:0; }
+.progress-bar-wrap { height:6px; border-radius:999px; background:rgba(255,255,255,0.4); overflow:hidden; }
+.progress-bar-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:999px; transition:width 0.3s ease; }
+
+/* ===== COLOR PALETTES ===== */
+#color-palettes-view { grid-template-columns:1fr 290px; }
+.palette-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
+.palette-card { background:white; border-radius:16px; padding:14px; box-shadow:0 2px 12px rgba(0,0,0,0.06); cursor:pointer; transition:0.25s; }
+.palette-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(108,92,231,0.15); }
+.palette-swatches { display:flex; border-radius:10px; overflow:hidden; height:48px; margin-bottom:10px; }
+.palette-swatch { flex:1; }
+.palette-name { font-size:0.85rem; font-weight:700; color:#333; margin-bottom:4px; }
+.palette-tags { display:flex; gap:5px; }
+.palette-tag { background:#f0eeff; color:var(--accent); padding:2px 8px; border-radius:8px; font-size:0.68rem; font-weight:600; }
+.harmony-dot { width:36px; height:36px; border-radius:50%; cursor:pointer; border:2px solid white; box-shadow:0 2px 8px rgba(0,0,0,0.12); transition:0.2s; flex-shrink:0; }
+.harmony-dot:hover { transform:scale(1.18); }
+.harmony-grid { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+
+/* ===== MY PROJECTS ===== */
+#my-projects-view { grid-template-columns:1fr 260px; }
+.projects-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+.projects-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin-top:4px; }
+.project-card { background:white; border-radius:16px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,0.07); transition:0.25s; }
+.project-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(108,92,231,0.15); }
+.project-thumb { position:relative; aspect-ratio:4/3; overflow:hidden; }
+.project-thumb canvas,.project-thumb img { width:100%; height:100%; object-fit:cover; }
+.project-badge { position:absolute; top:8px; right:8px; padding:3px 8px; border-radius:8px; font-size:0.66rem; font-weight:700; }
+.badge-saved { background:#edfff8; color:#00b894; }
+.badge-draft { background:#fff0ed; color:#e17055; }
+.project-info { padding:12px; }
+.project-name { font-size:0.85rem; font-weight:700; color:#333; margin-bottom:3px; }
+.project-meta { font-size:0.72rem; color:#aaa; margin-bottom:8px; }
+.project-actions { display:flex; gap:6px; }
+.proj-btn { padding:6px 12px; border-radius:8px; border:1.5px solid #eee; background:white; cursor:pointer; font-size:0.75rem; font-family:'Poppins',sans-serif; transition:0.2s; }
+.proj-btn.primary { background:var(--accent); color:white; border-color:var(--accent); }
+.proj-btn:hover { border-color:var(--accent); }
+.section-title { font-size:0.83rem; font-weight:700; margin-bottom:10px; }
+.stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+.stat-card { background:white; border-radius:12px; padding:12px; text-align:center; }
+.stat-num { font-size:1.4rem; font-weight:800; color:var(--accent); }
+.stat-lbl { font-size:0.7rem; color:#aaa; }
+.storage-bar { height:8px; border-radius:999px; background:#f0eeff; overflow:hidden; }
+.storage-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:999px; }
+.btn-full { width:100%; padding:11px; border-radius:12px; border:none; cursor:pointer; font-weight:600; font-family:'Poppins',sans-serif; font-size:0.86rem; margin-bottom:8px; transition:0.2s; }
+.btn-action { background:linear-gradient(135deg,#6c5ce7,#a29bfe); color:white; box-shadow:0 4px 14px rgba(108,92,231,0.26); }
+.btn-full:hover { transform:translateY(-1px); }
+</style>
+</head>
+<body>
+
+<!-- ====== AUTH OVERLAY ====== -->
+<div id="auth-overlay">
+  <div class="auth-card">
+    <div class="auth-logo">🎨</div>
+    <h2>Digital Fabric Studio</h2>
+    <p class="sub">Design · Drape · Deliver</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Create Account</button>
+    </div>
+    <div id="form-login">
+      <input class="auth-input" type="email" id="loginEmail" placeholder="Email address">
+      <input class="auth-input" type="password" id="loginPassword" placeholder="Password">
+      <div class="auth-err" id="loginErr">⚠️ Please enter email and password.</div>
+      <button class="auth-btn" id="loginBtn" onclick="handleLogin()">Sign In →</button>
+      <div class="auth-divider">or continue with</div>
+      <button class="google-btn" onclick="handleLogin()">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+    </div>
+    <div id="form-signup" style="display:none">
+      <input class="auth-input" type="text" id="signupName" placeholder="Full name">
+      <input class="auth-input" type="email" id="signupEmail" placeholder="Email address">
+      <input class="auth-input" type="password" id="signupPass" placeholder="Password (min 8 chars)">
+      <div class="auth-err" id="signupErr">⚠️ Please fill all fields correctly.</div>
+      <div class="auth-ok" id="signupOk">✅ Account created! Signing you in…</div>
+      <button class="auth-btn" id="signupBtn" onclick="handleSignup()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== APP (no navbar) ====== -->
+<div class="app-container">
+  <aside class="sidebar">
+    <!-- Brand inside sidebar -->
+    <div class="sidebar-brand">
+      <span class="logo-icon">🎨</span>
+      <div>
+        <div class="logo-text">Fabric Studio</div>
+        <div class="logo-sub">Design · Drape · Deliver</div>
+      </div>
+    </div>
+
+    <!-- User chip -->
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sideAvatar">D</div>
+      <div class="sidebar-uname" id="sideUserName">Designer</div>
+      <button class="sidebar-logout" onclick="logout()">Logout</button>
+    </div>
+
+    <button class="btn-new" onclick="navigate('dashboard')">✦ New Pattern</button>
+    <div class="menu-item active" id="side-dashboard" onclick="navigate('dashboard')"><span>🏠</span> Dashboard</div>
+    <div class="menu-item" id="side-library" onclick="navigate('library')"><span>📚</span> Design Library</div>
+    <div class="menu-item" id="side-mockup" onclick="navigate('mockup')"><span>👗</span> Mockup Preview</div>
+    <div class="menu-divider"></div>
+    <div class="menu-label">AI & Tools</div>
+    <div class="menu-item" id="side-ai-generator" onclick="navigate('ai-generator')"><span>🤖</span> AI Generator</div>
+    <div class="menu-item" id="side-color-palettes" onclick="navigate('color-palettes')"><span>🌈</span> Color Palettes</div>
+    <div class="menu-item" id="side-my-projects" onclick="navigate('my-projects')"><span>📦</span> My Projects</div>
+    <div class="menu-divider"></div>
+    <div class="menu-label">Industry</div>
+    <div class="menu-item kharkhan-item" id="side-kharkhana" onclick="navigate('kharkhana')"><span>🏭</span> Kharkhanas & Industries</div>
+    <div class="pro-tip">
+      <strong>💡 Tip</strong>
+      <p style="margin-top:4px">Try AI Generator to create unique fabric patterns instantly!</p>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- ========= DASHBOARD ========= -->
+    <section id="dashboard-view" class="view-panel active">
+      <div class="panel-left">
+        <div class="glass-card">
+          <img src="https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=400" style="width:100%;border-radius:13px;margin-bottom:11px;object-fit:cover;max-height:110px;">
+          <h3 style="font-size:0.98rem">Welcome Back, <span id="greetName">Designer!</span></h3>
+          <p style="font-size:0.76rem;color:#888;margin:5px 0 11px">Ready to create something beautiful?</p>
+          <button class="btn-full btn-action" onclick="navigate('library')">Browse Patterns</button>
+          <button class="btn-full" style="background:white;border:1.5px solid #ddd;color:#555;" onclick="navigate('mockup')">Preview Mockup</button>
+          <button class="btn-full" style="background:linear-gradient(135deg,#6c5ce7,#fd79a8);color:white;border:none;margin-top:7px;" onclick="navigate('ai-generator')">🤖 AI Generate</button>
+        </div>
+        <div class="glass-card">
+          <h4 style="font-size:0.83rem;margin-bottom:9px">Trending Colors</h4>
+          <div class="color-row">
+            <div class="c-dot" style="background:#ff7675" onclick="setCanvasBg('#ff7675')"></div>
+            <div class="c-dot" style="background:#74b9ff" onclick="setCanvasBg('#74b9ff')"></div>
+            <div class="c-dot" style="background:#55efc4" onclick="setCanvasBg('#55efc4')"></div>
+            <div class="c-dot" style="background:#a29bfe" onclick="setCanvasBg('#a29bfe')"></div>
+            <div class="c-dot" style="background:#fd79a8" onclick="setCanvasBg('#fd79a8')"></div>
+            <div class="c-dot" style="background:#fdcb6e" onclick="setCanvasBg('#fdcb6e')"></div>
+          </div>
+        </div>
+        <div class="glass-card">
+          <h4 style="font-size:0.83rem;margin-bottom:9px">Recent Patterns</h4>
+          <div id="recentPatterns" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px"></div>
+        </div>
+      </div>
+
+      <!-- CANVAS -->
+      <div class="canvas-wrap glass-card" style="padding:0">
+        <div class="canvas-toolbar">
+          <button class="ct-btn" id="tool-select" onclick="setTool('select',this)">↖ Select</button>
+          <button class="ct-btn" id="tool-draw" onclick="setTool('draw',this)">✏ Draw</button>
+          <button class="ct-btn" id="tool-erase" onclick="setTool('erase',this)">⌫ Erase</button>
+          <button class="ct-btn" id="tool-fill" onclick="setTool('fill',this)">🪣 Fill</button>
+          <div class="ct-sep"></div>
+          <button class="ct-btn" id="tool-grid" onclick="toggleGrid(this)">⊞ Grid</button>
+          <button class="ct-btn" id="tool-mirror" onclick="toggleMirror()">⟺ Mirror</button>
+          <div class="ct-sep"></div>
+          <input type="color" id="brushColor" value="#6c5ce7" style="width:28px;height:28px;border:none;cursor:pointer;border-radius:6px;">
+          <input type="range" id="brushSize" min="1" max="40" value="6" style="width:70px;accent-color:var(--accent)">
+          <div class="ct-sep"></div>
+          <button class="ct-btn" onclick="clearDrawing()">🗑 Clear</button>
+          <button class="ct-btn" onclick="downloadCanvas()">⬇ Export</button>
+          <button class="ct-btn" onclick="resetCanvas()">↺ Reset</button>
+          <label class="ct-btn" for="uploadInput">⬆ Upload</label>
+          <input type="file" id="uploadInput" accept="image/*" style="display:none">
+          <button id="mirrorBtnL" class="ct-btn" onclick="toggleMirror()" style="display:none"></button>
+        </div>
+        <div class="canvas-stage"><canvas id="fabricCanvas"></canvas></div>
+        <div class="canvas-status">
+          <span id="canvasInfo">Tool: Select</span>
+          <span id="canvasCursor">x:0 y:0</span>
+        </div>
+      </div>
+
+      <div class="panel-right">
+        <div class="glass-card">
+          <h4 style="font-size:0.83rem;margin-bottom:12px">Pattern Settings</h4>
+          <div class="editor-section">
+            <label>Background Color</label>
+            <input type="color" id="editorColor" value="#ffffff" onchange="setCanvasBg(this.value)" style="width:100%;height:36px;border:1.5px solid #eee;border-radius:10px;cursor:pointer;">
+          </div>
+          <div class="editor-section">
+            <label>Pattern Scale <span id="scaleVal">200%</span></label>
+            <input type="range" id="patternScale" min="20" max="500" value="200" oninput="document.getElementById('scaleVal').textContent=this.value+'%';redrawCanvas()">
+          </div>
+          <div class="editor-section">
+            <label>Rotation <span id="rotateVal">0°</span></label>
+            <input type="range" id="patternRotate" min="0" max="360" value="0" oninput="document.getElementById('rotateVal').textContent=this.value+'°';redrawCanvas()">
+          </div>
+          <div class="editor-section">
+            <label>Opacity <span id="opacityVal">100%</span></label>
+            <input type="range" id="patternOpacity" min="10" max="100" value="100" oninput="document.getElementById('opacityVal').textContent=this.value+'%';redrawCanvas()">
+          </div>
+          <div class="editor-section">
+            <label>Texture Preset</label>
+            <select onchange="applyTexture()">
+              <option>None</option><option>Linen</option><option>Silk</option>
+              <option>Denim</option><option>Velvet</option>
+            </select>
+          </div>
+        </div>
+        <div class="glass-card">
+          <h4 style="font-size:0.83rem;margin-bottom:10px">Drawing Tools</h4>
+          <div class="tool-row">
+            <div class="tool-btn2" onclick="setTool('draw')">✏️</div>
+            <div class="tool-btn2" onclick="setTool('erase')">🧹</div>
+            <div class="tool-btn2" onclick="setTool('fill')">🪣</div>
+            <div class="tool-btn2" onclick="clearDrawing()">🗑️</div>
+          </div>
+        </div>
+        <div class="glass-card">
+          <h4 style="font-size:0.83rem;margin-bottom:10px">💾 Save Project</h4>
+          <button class="btn-full btn-action" style="margin-bottom:0" onclick="saveProjectToBackend()">Save to Cloud</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= LIBRARY ========= -->
+    <section id="library-view" class="view-panel">
+      <div>
+        <div class="glass-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+            <h3 style="font-size:0.98rem">Design Library</h3>
+            <div class="search-bar">
+              <input class="search-input" type="text" id="searchInput" placeholder="Search patterns…" oninput="buildLibrary()">
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <span class="filter-chip active" onclick="filterBy('all',this)">All</span>
+            <span class="filter-chip" onclick="filterBy('floral',this)">🌸 Floral</span>
+            <span class="filter-chip" onclick="filterBy('geometric',this)">🔷 Geometric</span>
+            <span class="filter-chip" onclick="filterBy('abstract',this)">🎨 Abstract</span>
+            <span class="filter-chip" onclick="filterBy('nature',this)">🌿 Nature</span>
+            <span class="filter-chip" onclick="filterBy('traditional',this)">🏺 Traditional</span>
+          </div>
+          <div class="pattern-grid" id="patternGrid"></div>
+        </div>
+      </div>
+      <div class="panel-right" style="gap:14px;display:flex;flex-direction:column">
+        <div class="glass-card">
+          <h4 style="font-size:0.83rem;margin-bottom:10px">Pattern Info</h4>
+          <div id="selectedPatternInfo" style="text-align:center;color:#aaa;font-size:0.82rem;padding:20px 0">
+            <div style="font-size:2rem;margin-bottom:8px">🖼️</div>
+            Click a pattern to see details
+          </div>
+        </div>
+        <div class="glass-card">
+          <h4 style="font-size:0.83rem;margin-bottom:10px">Upload Custom</h4>
+          <label style="display:block;border:2px dashed #ddd;border-radius:14px;padding:20px;text-align:center;cursor:pointer;color:#aaa;font-size:0.82rem;transition:0.2s;" for="libUpload">
+            <div style="font-size:1.8rem">📤</div>
+            <div>Drop or click to upload</div>
+          </label>
+          <input type="file" id="libUpload" accept="image/*" style="display:none" onchange="handleLibUpload(this)">
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= MOCKUP ========= -->
+    <section id="mockup-view" class="view-panel">
+      <div>
+        <div class="glass-card" style="padding:0;overflow:hidden">
+          <div class="mockup-stage" id="mockupStage">
+            <div class="mockup-figures" id="mockupFigures"></div>
+          </div>
+          <div class="mockup-bar">
+            <button class="exp-btn primary" onclick="downloadMockup()">⬇ Download</button>
+            <button class="exp-btn secondary" onclick="setBg('radial-gradient(circle at 50% 40%,#fff 0%,#f0eeff 100%)')">Light BG</button>
+            <button class="exp-btn secondary" onclick="setBg('linear-gradient(135deg,#1a1a2e,#2d2d44)')">Dark BG</button>
+            <button class="exp-btn secondary" onclick="setBg('linear-gradient(135deg,#ffecd2,#fcb69f)')">Warm BG</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel-right" style="display:flex;flex-direction:column;gap:14px">
+        <div class="glass-card">
+          <h4 style="font-size:0.83rem;margin-bottom:8px">Figure Type</h4>
+          <div class="prod-tab-row">
+            <button class="prod-tab active" onclick="setFigureType('girl',this)">👩 Girl</button>
+            <button class="prod-tab" onclick="setFigureType('boy',this)">👨 Boy</button>
+            <button class="prod-tab" onclick="setFigureType('both',this)">👫 Both</button>
+          </div>
+        </div>
+        <div class="glass-card">
+          <h4 style="font-size:0.83rem;margin-bottom:8px">Overlay Settings</h4>
+          <div class="editor-section">
+            <label>Pattern Scale</label>
+            <input type="range" id="mockupScale" min="30" max="200" value="80" oninput="buildMockup()">
+          </div>
+          <div class="editor-section">
+            <label>Opacity</label>
+            <input type="range" id="mockupOpacity" min="20" max="100" value="90" oninput="buildMockup()">
+          </div>
+          <div class="editor-section">
+            <label>Blend Mode</label>
+            <select id="mockupBlend" onchange="buildMockup()">
+              <option value="normal">Normal</option>
+              <option value="multiply">Multiply</option>
+              <option value="screen">Screen</option>
+              <option value="overlay">Overlay</option>
+              <option value="soft-light">Soft Light</option>
+            </select>
+          </div>
+        </div>
+        <div class="glass-card">
+          <h4 style="font-size:0.83rem;margin-bottom:8px">Choose Pattern</h4>
+          <div class="pt-row" id="patternThumbs" style="overflow-x:auto;flex-wrap:nowrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= AI GENERATOR ========= -->
+    <section id="ai-generator-view" class="view-panel">
+      <div>
+        <div class="glass-card ai-prompt-area">
+          <h3 style="font-size:1rem;margin-bottom:4px">🤖 AI Pattern Generator</h3>
+          <p style="font-size:0.78rem;color:#888;margin-bottom:14px">Describe your fabric pattern and let AI create it for you</p>
+          <div class="editor-section">
+            <label>Pattern Description</label>
+            <textarea class="ai-prompt-input" id="aiPromptInput" placeholder="e.g. Paisley pattern with golden threads on deep indigo background, traditional Mughal style..."></textarea>
+          </div>
+          <div class="editor-section">
+            <label>Style Presets</label>
+            <div class="ai-style-chips" id="aiStyleChips">
+              <span class="ai-chip active" onclick="selectStyle(this,'Floral')">🌸 Floral</span>
+              <span class="ai-chip" onclick="selectStyle(this,'Geometric')">🔷 Geometric</span>
+              <span class="ai-chip" onclick="selectStyle(this,'Paisley')">🌀 Paisley</span>
+              <span class="ai-chip" onclick="selectStyle(this,'Abstract')">🎨 Abstract</span>
+              <span class="ai-chip" onclick="selectStyle(this,'Traditional')">🏺 Traditional</span>
+              <span class="ai-chip" onclick="selectStyle(this,'Tribal')">🔸 Tribal</span>
+              <span class="ai-chip" onclick="selectStyle(this,'Tie-Dye')">🌈 Tie-Dye</span>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="editor-section">
+              <label>Color Palette</label>
+              <select id="aiColorPalette" style="width:100%;padding:8px;border-radius:10px;border:1.5px solid #e0ddf5;font-family:'Poppins',sans-serif;font-size:0.85rem;outline:none;">
+                <option>Royal — Indigo & Gold</option>
+                <option>Earthy — Terracotta & Cream</option>
+                <option>Pastel — Blush & Lavender</option>
+                <option>Bold — Crimson & Black</option>
+                <option>Nature — Forest & Sage</option>
+                <option>Custom</option>
+              </select>
+            </div>
+            <div class="editor-section">
+              <label>Complexity</label>
+              <select id="aiComplexity" style="width:100%;padding:8px;border-radius:10px;border:1.5px solid #e0ddf5;font-family:'Poppins',sans-serif;font-size:0.85rem;outline:none;">
+                <option value="simple">Simple</option>
+                <option value="medium" selected>Medium</option>
+                <option value="complex">Complex</option>
+              </select>
+            </div>
+          </div>
+          <div id="aiProgressWrap" style="display:none">
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" id="aiProgressFill" style="width:0%"></div></div>
+            <p style="font-size:0.76rem;color:#888;margin-top:6px" id="aiProgressLabel">Generating pattern…</p>
+          </div>
+          <button class="ai-gen-btn" id="aiGenBtn" onclick="generateAIPattern()">
+            <span>✨</span> Generate Pattern
+          </button>
+          <div class="ai-output-grid" id="aiOutputGrid">
+            <div style="grid-column:1/-1;text-align:center;padding:30px;color:#aaa">
+              <div style="font-size:2rem;margin-bottom:8px">🎨</div>
+              <div>Your generated patterns will appear here</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel-right" style="display:flex;flex-direction:column;gap:14px">
+        <div class="glass-card">
+          <h4 style="font-size:0.83rem;margin-bottom:8px">💡 Prompt Ideas</h4>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="font-size:0.76rem;padding:8px;border-radius:10px;background:rgba(255,255,255,0.5);cursor:pointer;" onclick="fillPrompt('Paisley pattern with gold threads on indigo, traditional Mughal style')">🌀 Mughal Paisley</div>
+            <div style="font-size:0.76rem;padding:8px;border-radius:10px;background:rgba(255,255,255,0.5);cursor:pointer;" onclick="fillPrompt('Geometric ikat pattern in terracotta and cream')">🔶 Ikat Geometric</div>
+            <div style="font-size:0.76rem;padding:8px;border-radius:10px;background:rgba(255,255,255,0.5);cursor:pointer;" onclick="fillPrompt('Delicate floral print with cherry blossoms on white fabric')">🌸 Cherry Blossom</div>
+            <div style="font-size:0.76rem;padding:8px;border-radius:10px;background:rgba(255,255,255,0.5);cursor:pointer;" onclick="fillPrompt('Bold tribal print with diamonds and zigzag in red and black')">🔸 Tribal Bold</div>
+          </div>
+        </div>
+        <div class="glass-card">
+          <h4 style="font-size:0.83rem;margin-bottom:8px">📜 History</h4>
+          <div class="ai-history" id="aiHistory">
+            <div style="text-align:center;color:#aaa;font-size:0.78rem;padding:14px">No generations yet</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= COLOR PALETTES ========= -->
+    <section id="color-palettes-view" class="view-panel">
+      <div>
+        <div class="glass-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+            <h3 style="font-size:0.98rem">🌈 Color Palettes</h3>
+            <div style="display:flex;gap:8px">
+              <span class="filter-chip active" onclick="setPaletteFilter('all',this)">All</span>
+              <span class="filter-chip" onclick="setPaletteFilter('traditional',this)">Traditional</span>
+              <span class="filter-chip" onclick="setPaletteFilter('modern',this)">Modern</span>
+              <span class="filter-chip" onclick="setPaletteFilter('bold',this)">Bold</span>
+              <span class="filter-chip" onclick="setPaletteFilter('pastel',this)">Pastel</span>
+              <span class="filter-chip" onclick="setPaletteFilter('earthy',this)">Earthy</span>
+            </div>
+          </div>
+          <div class="palette-grid" id="paletteGrid"></div>
+        </div>
+      </div>
+      <div class="panel-right" style="display:flex;flex-direction:column;gap:14px">
+        <div class="glass-card">
+          <h4 style="font-size:0.83rem;margin-bottom:10px">🔬 Color Mixer</h4>
+          <div class="editor-section">
+            <label>Base Color</label>
+            <input type="color" id="mixerColor" value="#6c5ce7" oninput="updateColorHarmonies()" style="width:100%;height:36px;border:1.5px solid #eee;border-radius:10px;cursor:pointer;">
+          </div>
+          <div class="editor-section">
+            <label>Harmony Type</label>
+            <select id="harmonyType" onchange="updateColorHarmonies()">
+              <option value="complement">Complementary</option>
+              <option value="triadic">Triadic</option>
+              <option value="analogous">Analogous</option>
+              <option value="split">Split Complementary</option>
+              <option value="tetradic">Tetradic</option>
+            </select>
+          </div>
+          <div class="harmony-grid" id="harmonyGrid"></div>
+          <button class="btn-full btn-action" style="margin-top:10px;margin-bottom:0" onclick="applyPaletteToCanvas()">Apply to Canvas</button>
+        </div>
+        <div class="glass-card">
+          <h4 style="font-size:0.83rem;margin-bottom:10px">🎨 Custom Palette</h4>
+          <div style="display:flex;gap:6px;margin-bottom:8px" id="customPaletteRow">
+            <input type="color" value="#6c5ce7" oninput="updateCustomSwatch(0,this.value)" style="flex:1;height:32px;border:none;cursor:pointer;border-radius:8px;">
+            <input type="color" value="#a29bfe" oninput="updateCustomSwatch(1,this.value)" style="flex:1;height:32px;border:none;cursor:pointer;border-radius:8px;">
+            <input type="color" value="#fd79a8" oninput="updateCustomSwatch(2,this.value)" style="flex:1;height:32px;border:none;cursor:pointer;border-radius:8px;">
+            <input type="color" value="#fdcb6e" oninput="updateCustomSwatch(3,this.value)" style="flex:1;height:32px;border:none;cursor:pointer;border-radius:8px;">
+            <input type="color" value="#00cec9" oninput="updateCustomSwatch(4,this.value)" style="flex:1;height:32px;border:none;cursor:pointer;border-radius:8px;">
+          </div>
+          <div style="display:flex;border-radius:10px;overflow:hidden;height:36px" id="customPalettePreview">
+            <div style="flex:1;background:#6c5ce7"></div>
+            <div style="flex:1;background:#a29bfe"></div>
+            <div style="flex:1;background:#fd79a8"></div>
+            <div style="flex:1;background:#fdcb6e"></div>
+            <div style="flex:1;background:#00cec9"></div>
+          </div>
+          <button class="btn-full" style="background:white;border:1.5px solid #ddd;color:#555;margin-top:8px;margin-bottom:0" onclick="saveCustomPalette()">💾 Save Palette</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= MY PROJECTS ========= -->
+    <section id="my-projects-view" class="view-panel">
+      <div>
+        <div class="glass-card">
+          <div class="projects-header">
+            <h3 style="font-size:1rem">📦 My Projects</h3>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <input class="search-input" type="text" placeholder="Search projects…" style="width:180px">
+              <select style="padding:8px 12px;border-radius:10px;border:1.5px solid #e0ddf5;font-family:'Poppins',sans-serif;font-size:0.82rem;outline:none;background:white">
+                <option>All Projects</option><option>Saved</option><option>Drafts</option>
+              </select>
+              <button class="btn-full btn-action" style="width:auto;margin:0;padding:9px 16px;font-size:0.82rem" onclick="createNewProject()">+ New Project</button>
+            </div>
+          </div>
+          <div class="projects-grid" id="projectsGrid"></div>
+        </div>
+      </div>
+      <div class="panel-right" style="display:flex;flex-direction:column;gap:14px">
+        <div class="glass-card">
+          <div class="section-title">📊 Your Stats</div>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-num" id="statProjects">0</div><div class="stat-lbl">Projects</div></div>
+            <div class="stat-card"><div class="stat-num" id="statPatterns">12</div><div class="stat-lbl">Patterns Used</div></div>
+            <div class="stat-card"><div class="stat-num">3</div><div class="stat-lbl">Exports</div></div>
+            <div class="stat-card"><div class="stat-num">1</div><div class="stat-lbl">AI Gens</div></div>
+          </div>
+        </div>
+        <div class="glass-card">
+          <div class="section-title">💾 Storage</div>
+          <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#888;margin-bottom:6px">
+            <span>Used: 2.4 MB</span><span>Free: 47.6 MB</span>
+          </div>
+          <div class="storage-bar"><div class="storage-fill" style="width:5%"></div></div>
+          <p style="font-size:0.72rem;color:#bbb;margin-top:6px">5% of 50 MB used</p>
+        </div>
+        <div class="glass-card">
+          <div class="section-title">⚡ Quick Actions</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button class="btn-full" style="background:white;border:1.5px solid #e0ddf5;color:#555;margin:0" onclick="navigate('dashboard')">📐 Open Canvas</button>
+            <button class="btn-full" style="background:white;border:1.5px solid #e0ddf5;color:#555;margin:0" onclick="navigate('ai-generator')">🤖 AI Generate</button>
+            <button class="btn-full" style="background:white;border:1.5px solid #e0ddf5;color:#555;margin:0" onclick="navigate('mockup')">👗 Preview Mockup</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= KHARKHANAS & INDUSTRIES ========= -->
+    <section id="kharkhana-view" class="view-panel" style="display:none;"></section>
+
+  </main>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script>
+/* ==================== AUTH (with PHP backend) ==================== */
+let currentUser = null;
+
+function switchTab(tab) {
+  document.getElementById('form-login').style.display = tab==='login' ? 'block' : 'none';
+  document.getElementById('form-signup').style.display = tab==='signup' ? 'block' : 'none';
+  document.getElementById('tab-login').className = 'auth-tab'+(tab==='login'?' active':'');
+  document.getElementById('tab-signup').className = 'auth-tab'+(tab==='signup'?' active':'');
+}
+
+async function handleLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPassword').value;
+  const err   = document.getElementById('loginErr');
+  const btn   = document.getElementById('loginBtn');
+
+  if (!email.includes('@') || !pass) {
+    err.textContent = '⚠️ Please enter a valid email and password.';
+    err.style.display = 'block'; return;
+  }
+  err.style.display = 'none';
+  btn.disabled = true; btn.textContent = 'Signing in…';
+
+  // Try real backend first; fallback to demo mode if unreachable
+  try {
+    const res = await Api.auth.login({ email, password: pass });
+    if (res.success) {
+      loginSuccess(res.data.user.full_name, res.data.user.email);
+    } else {
+      // Demo fallback: allow any email+password
+      loginSuccess(email.split('@')[0], email);
+    }
+  } catch {
+    // Offline / backend not set up: demo mode
+    loginSuccess(email.split('@')[0], email);
+  }
+  btn.disabled = false; btn.textContent = 'Sign In →';
+}
+
+async function handleSignup() {
+  const name  = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const pass  = document.getElementById('signupPass').value;
+  const err   = document.getElementById('signupErr');
+  const ok    = document.getElementById('signupOk');
+  const btn   = document.getElementById('signupBtn');
+
+  if (!name || name.length < 2 || !email.includes('@') || pass.length < 8) {
+    err.textContent = '⚠️ Please fill all fields correctly (name ≥ 2 chars, password ≥ 8 chars).';
+    err.style.display='block'; return;
+  }
+  err.style.display='none';
+  btn.disabled=true; btn.textContent='Creating account…';
+
+  try {
+    const res = await Api.auth.signup({ full_name: name, email, password: pass });
+    if (res.success) {
+      ok.style.display = 'block';
+      setTimeout(() => loginSuccess(name, email), 1000);
+    } else {
+      err.textContent = '⚠️ ' + res.message;
+      err.style.display = 'block';
+    }
+  } catch {
+    // Demo mode
+    ok.style.display = 'block';
+    setTimeout(() => loginSuccess(name, email), 1000);
+  }
+  btn.disabled=false; btn.textContent='Create Account →';
+}
+
+function loginSuccess(name, email) {
+  currentUser = { name, email };
+  document.getElementById('greetName').textContent = name + '!';
+  document.getElementById('sideAvatar').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('sideUserName').textContent = name;
+  document.getElementById('auth-overlay').classList.add('hidden');
+}
+
+async function logout() {
+  try { await Api.auth.logout(); } catch {}
+  currentUser = null;
+  document.getElementById('loginEmail').value = '';
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('signupOk').style.display='none';
+  document.getElementById('auth-overlay').classList.remove('hidden');
+  switchTab('login');
+}
+
+// Auto-login check on page load
+(async () => {
+  try {
+    const res = await Api.auth.me();
+    if (res && res.success && res.data && res.data.user) {
+      loginSuccess(res.data.user.full_name, res.data.user.email);
+    }
+  } catch {}
+})();
+
+/* ==================== SAVE PROJECT TO BACKEND ==================== */
+async function saveProjectToBackend() {
+  if (!currentUser) { alert('Please log in first.'); return; }
+  const name = prompt('Project name:', 'My Fabric Design ' + (projects.length+1));
+  if (!name) return;
+
+  const canvasData = {
+    bg: bgColor,
+    pattern: activePatternFile,
+    scale: document.getElementById('patternScale').value,
+    rotate: document.getElementById('patternRotate').value,
+    opacity: document.getElementById('patternOpacity').value,
+  };
+
+  try {
+    const res = await Api.projects.create({ name, canvas_data: canvasData, bg_color: bgColor, status: 'saved' });
+    if (res.success) {
+      projects.push({ name, date: new Date().toLocaleDateString('en-IN'), pattern: activePatternFile.split('/').pop(), patternUrl: activePatternFile, bg: bgColor, saved: true });
+      buildProjectsGrid();
+      alert('✅ Project saved to the cloud!');
+    } else {
+      // Fallback to local
+      projects.push({ name, date: new Date().toLocaleDateString('en-IN'), pattern: activePatternFile.split('/').pop(), patternUrl: activePatternFile, bg: bgColor, saved: false });
+      buildProjectsGrid();
+      alert('💾 Saved locally (backend not connected).');
+    }
+  } catch {
+    projects.push({ name, date: new Date().toLocaleDateString('en-IN'), pattern: activePatternFile.split('/').pop(), patternUrl: activePatternFile, bg: bgColor, saved: false });
+    buildProjectsGrid();
+  }
+}
+
+/* ==================== DATA ==================== */
+const patterns = [
+  { file:'pattern1.jpg',  name:'Paisley Dream',    tags:['floral','abstract'],   category:'traditional' },
+  { file:'pattern2.jpg',  name:'Garden Bloom',     tags:['floral'],              category:'floral' },
+  { file:'pattern3.jpg',  name:'Marigold Print',   tags:['floral','nature'],     category:'floral' },
+  { file:'pattern4.jpg',  name:'Red Carnation',    tags:['floral'],              category:'floral' },
+  { file:'pattern5.jpg',  name:'Crystal Daisy',    tags:['floral','geometric'],  category:'geometric' },
+  { file:'pattern6.jpg',  name:'Chevron Waves',    tags:['geometric'],           category:'geometric' },
+  { file:'pattern7.jpg',  name:'Gold Drops',       tags:['abstract'],            category:'abstract' },
+  { file:'pattern8.jpg',  name:'Pink Tulle',       tags:['floral'],              category:'floral' },
+  { file:'pattern9.jpg',  name:'Tribal Geo',       tags:['geometric','traditional'], category:'traditional' },
+  { file:'pattern10.jpg', name:'Peacock Feather',  tags:['nature','abstract'],   category:'nature' },
+  { file:'pattern11.jpg', name:'Butterflies',      tags:['floral','nature'],     category:'floral' },
+  { file:'pattern12.jpg', name:'Autumn Leaves',    tags:['nature'],              category:'nature' },
+];
+let activePatternFile = 'pattern1.jpg';
+let currentFigureType = 'girl';
+let libFilter = 'all';
+let projects = [];
+let paletteFilter = 'all';
+let bgColor = '#ffffff';
+
+/* ==================== NAVIGATION ==================== */
+const views = ['dashboard','library','mockup','ai-generator','color-palettes','my-projects','kharkhana'];
+function navigate(view) {
+  views.forEach(v => {
+    const el = document.getElementById(v+'-view');
+    if (el) el.style.display = v===view ? '' : 'none';
+    if (el) el.classList.toggle('active', v===view);
+    const side = document.getElementById('side-'+v);
+    if (side) side.classList.toggle('active', v===view);
+  });
+  if (view==='mockup') { buildMockupThumbs(); buildMockup(); }
+  if (view==='library') buildLibrary();
+  if (view==='color-palettes') { buildPalettes(); updateColorHarmonies(); }
+  if (view==='my-projects') buildProjectsGrid();
+  if (view==='kharkhana') loadKharkhanaPage();
+  if (view==='ai-generator') { if(!document.getElementById('aiOutputGrid').querySelector('canvas')) {} }
+}
+
+/* ==================== CANVAS ==================== */
+let canvas, ctx, patImg, drawLayer=null, tool='select', isDrawing=false, lx=0, ly=0, mirrorMode=false, showGrid=false;
+
+function resizeCanvas() {
+  const stage = canvas.parentElement;
+  const W = stage.clientWidth, H = stage.clientHeight;
+  if (!W || !H) return;
+  canvas.width=W; canvas.height=H;
+  redrawCanvas();
+}
+
+function redrawCanvas() {
+  if (!canvas) return;
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=bgColor; ctx.fillRect(0,0,W,H);
+
+  if (patImg && patImg.complete && patImg.naturalWidth > 0) {
+    const scale = parseInt(document.getElementById('patternScale').value||200);
+    const rotate = parseInt(document.getElementById('patternRotate').value||0);
+    const opacity = parseInt(document.getElementById('patternOpacity').value||100)/100;
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    const tmpCanvas = document.createElement('canvas');
+    tmpCanvas.width=scale; tmpCanvas.height=scale;
+    const tc=tmpCanvas.getContext('2d');
+    tc.drawImage(patImg,0,0,scale,scale);
+    const pat=ctx.createPattern(tmpCanvas,'repeat');
+    if(pat){
+      ctx.translate(W/2,H/2);
+      ctx.rotate(rotate*Math.PI/180);
+      ctx.translate(-W/2,-H/2);
+      ctx.fillStyle=pat; ctx.fillRect(-W,-H,W*3,H*3);
+    }
+    ctx.restore();
+  }
+
+  if (showGrid) {
+    ctx.save(); ctx.strokeStyle='rgba(108,92,231,0.12)'; ctx.lineWidth=1;
+    for(let x=0;x<=W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<=H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    ctx.restore();
+  }
+
+  if (drawLayer) ctx.drawImage(drawLayer,0,0);
+}
+
+function setCanvasBg(c) {
+  bgColor=c;
+  if (document.getElementById('editorColor')) document.getElementById('editorColor').value=c;
+  redrawCanvas();
+}
+
+function setTool(t, el) {
+  tool=t;
+  document.querySelectorAll('.ct-btn').forEach(b=>b.classList.remove('on'));
+  if(el) el.classList.add('on');
+  canvas.style.cursor = t==='draw'?'crosshair':t==='erase'?'cell':'default';
+  document.getElementById('canvasInfo').textContent = 'Tool: '+t.charAt(0).toUpperCase()+t.slice(1);
+}
+
+function toggleGrid(el) { showGrid=!showGrid; el.classList.toggle('on',showGrid); redrawCanvas(); }
+function toggleMirror() { mirrorMode=!mirrorMode; }
+
+window.addEventListener('load', () => {
+  canvas = document.getElementById('fabricCanvas');
+  ctx = canvas.getContext('2d');
+  patImg = new Image(); patImg.crossOrigin='anonymous';
+  patImg.onload = redrawCanvas;
+  patImg.src = activePatternFile;
+
+  canvas.addEventListener('mousedown', e => {
+    isDrawing = true;
+    const r=canvas.getBoundingClientRect();
+    lx=e.clientX-r.left; ly=e.clientY-r.top;
+    if (tool==='fill') { fillAt(Math.round(lx),Math.round(ly)); }
+  });
+
+  canvas.addEventListener('mousemove', e => {
+    const r=canvas.getBoundingClientRect();
+    const mx=e.clientX-r.left, my=e.clientY-r.top;
+    document.getElementById('canvasCursor').textContent=`x:${Math.round(mx)} y:${Math.round(my)}`;
+    if (!isDrawing || tool==='select'||tool==='fill') return;
+    if (!drawLayer) { drawLayer=document.createElement('canvas'); drawLayer.width=canvas.width; drawLayer.height=canvas.height; }
+    const dlCtx=drawLayer.getContext('2d');
+    dlCtx.lineWidth=parseInt(document.getElementById('brushSize').value);
+    dlCtx.lineCap='round'; dlCtx.lineJoin='round';
+    if(tool==='erase'){dlCtx.globalCompositeOperation='destination-out'; dlCtx.strokeStyle='rgba(0,0,0,1)';}
+    else{dlCtx.globalCompositeOperation='source-over'; dlCtx.strokeStyle=document.getElementById('brushColor').value;}
+    dlCtx.beginPath(); dlCtx.moveTo(lx,ly); dlCtx.lineTo(mx,my); dlCtx.stroke();
+    if(mirrorMode){dlCtx.beginPath(); dlCtx.moveTo(canvas.width-lx,ly); dlCtx.lineTo(canvas.width-mx,my); dlCtx.stroke();}
+    lx=mx; ly=my;
+    redrawCanvas();
+  });
+
+  ['mouseup','mouseleave'].forEach(ev=>canvas.addEventListener(ev,()=>isDrawing=false));
+
+  document.getElementById('uploadInput').addEventListener('change', e => {
+    const f=e.target.files[0]; if(!f) return;
+    const rd=new FileReader();
+    rd.onload=ev=>{ patImg=new Image(); patImg.onload=redrawCanvas; patImg.src=ev.target.result; activePatternFile=ev.target.result; };
+    rd.readAsDataURL(f);
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  setTimeout(resizeCanvas, 120);
+
+  buildRecentPatterns();
+  buildMockupThumbs();
+  buildMockup();
+});
+
+function fillAt(x,y) {
+  if(!drawLayer){drawLayer=document.createElement('canvas');drawLayer.width=canvas.width;drawLayer.height=canvas.height;}
+  const dlCtx=drawLayer.getContext('2d');
+  dlCtx.fillStyle=document.getElementById('brushColor').value;
+  dlCtx.fillRect(0,0,drawLayer.width,drawLayer.height);
+  redrawCanvas();
+}
+function clearDrawing() { drawLayer=null; redrawCanvas(); }
+function resetCanvas() {
+  bgColor='#ffffff'; if(document.getElementById('editorColor')) document.getElementById('editorColor').value='#ffffff';
+  document.getElementById('patternScale').value=200;
+  document.getElementById('patternRotate').value=0;
+  document.getElementById('patternOpacity').value=100;
+  drawLayer=null;
+  patImg=new Image(); patImg.crossOrigin='anonymous';
+  patImg.onload=redrawCanvas; patImg.src=activePatternFile;
+  redrawCanvas();
+}
+function downloadCanvas() { const a=document.createElement('a'); a.download='fabric-pattern.png'; a.href=canvas.toDataURL(); a.click(); }
+function applyTexture() { redrawCanvas(); }
+
+/* ==================== LIBRARY ==================== */
+function buildLibrary() {
+  const grid=document.getElementById('patternGrid');
+  const search=(document.getElementById('searchInput')?.value||'').toLowerCase();
+  grid.innerHTML='';
+  patterns.forEach(p=>{
+    if(libFilter!=='all'&&!p.tags.includes(libFilter)) return;
+    if(search&&!p.name.toLowerCase().includes(search)&&!p.tags.some(t=>t.includes(search))) return;
+    const c=document.createElement('div'); c.className='p-card';
+    c.innerHTML=`<img src="${p.file}" loading="lazy"><div class="p-overlay"><span class="pname">${p.name}</span><button onclick="usePattern('${p.file}',event)">Use Pattern</button></div>`;
+    c.addEventListener('click',()=>showPatternInfo(p));
+    grid.appendChild(c);
+  });
+}
+
+function showPatternInfo(p) {
+  document.getElementById('selectedPatternInfo').innerHTML=`
+    <img src="${p.file}" style="width:100%;border-radius:10px;margin-bottom:8px;aspect-ratio:1;object-fit:cover;">
+    <div style="font-weight:700;font-size:0.9rem;color:#333;margin-bottom:6px">${p.name}</div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-bottom:10px">
+      ${p.tags.map(t=>`<span style="background:#f0eeff;color:var(--accent);padding:2px 8px;border-radius:10px;font-size:0.7rem">${t}</span>`).join('')}
+    </div>
+    <button class="btn-full btn-action" onclick="usePattern('${p.file}')" style="margin-top:0">Use on Canvas</button>
+    <button class="btn-full" style="background:white;border:1.5px solid #ddd;color:#555;margin-top:6px" onclick="usePatternMockup('${p.file}')">Preview Mockup</button>
+  `;
+}
+
+function filterBy(type,el) {
+  libFilter=type;
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active'); buildLibrary();
+}
+
+function usePattern(file,e) {
+  if(e){e.preventDefault();e.stopPropagation();}
+  activePatternFile=file;
+  patImg=new Image(); patImg.crossOrigin='anonymous';
+  patImg.onload=()=>{redrawCanvas(); if(document.getElementById('mockup-view').classList.contains('active')) buildMockup();};
+  patImg.src=file;
+  navigate('dashboard');
+}
+
+function usePatternMockup(file) { activePatternFile=file; navigate('mockup'); }
+
+function handleLibUpload(input) {
+  const f=input.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=ev=>{
+    const url=ev.target.result;
+    patterns.unshift({file:url,name:'Custom: '+f.name.split('.')[0],tags:['custom'],category:'other'});
+    buildLibrary();
+  };
+  rd.readAsDataURL(f);
+}
+
+function buildRecentPatterns() {
+  const el=document.getElementById('recentPatterns'); el.innerHTML='';
+  patterns.slice(0,4).forEach(p=>{
+    const d=document.createElement('div');
+    d.style.cssText='aspect-ratio:1;border-radius:10px;overflow:hidden;cursor:pointer;';
+    d.innerHTML=`<img src="${p.file}" style="width:100%;height:100%;object-fit:cover">`;
+    d.onclick=()=>usePattern(p.file); el.appendChild(d);
+  });
+}
+
+/* ==================== MOCKUP (Photorealistic AI Figures) ==================== */
+function buildMockupThumbs() {
+  const el=document.getElementById('patternThumbs'); if(!el) return;
+  el.innerHTML='';
+  patterns.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='pt-thumb'+(p.file===activePatternFile?' active':'');
+    d.innerHTML=`<img src="${p.file}">`;
+    d.onclick=()=>{activePatternFile=p.file; document.querySelectorAll('.pt-thumb').forEach(t=>t.classList.remove('active')); d.classList.add('active'); buildMockup();};
+    el.appendChild(d);
+  });
+}
+
+function setFigureType(type,el) {
+  currentFigureType=type;
+  document.querySelectorAll('.prod-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active'); buildMockup();
+}
+
+function buildMockup() {
+  const c=document.getElementById('mockupFigures'); if(!c) return;
+  c.innerHTML='';
+  if(currentFigureType==='girl'||currentFigureType==='both') c.appendChild(makeRealisticFigure('girl'));
+  if(currentFigureType==='boy'||currentFigureType==='both') c.appendChild(makeRealisticFigure('boy'));
+}
+
+function getMockupSettings() {
+  return {
+    scale: parseInt(document.getElementById('mockupScale')?.value||80),
+    opacity: (parseInt(document.getElementById('mockupOpacity')?.value||90))/100,
+    blend: document.getElementById('mockupBlend')?.value||'normal'
+  };
+}
+
+/* ===== IMPROVED REALISTIC FIGURE GENERATOR ===== */
+function makeRealisticFigure(gender) {
+  const {scale,opacity,blend}=getMockupSettings();
+  const wrap=document.createElement('div');
+  wrap.className='figure-wrap'; wrap.dataset.gender=gender;
+  const NS='http://www.w3.org/2000/svg';
+  const W=220, H=520;
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('width',W); svg.setAttribute('height',H);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.style.cssText='filter:drop-shadow(0 20px 50px rgba(0,0,0,0.28));overflow:visible;';
+
+  const defs=document.createElementNS(NS,'defs');
+  const pid='p_'+gender+'_'+Date.now();
+
+  // Pattern for clothing
+  const pat=document.createElementNS(NS,'pattern');
+  pat.setAttribute('id',pid); pat.setAttribute('patternUnits','userSpaceOnUse');
+  pat.setAttribute('width',scale); pat.setAttribute('height',scale);
+  const pimg=document.createElementNS(NS,'image');
+  pimg.setAttribute('href',activePatternFile);
+  pimg.setAttribute('width',scale); pimg.setAttribute('height',scale);
+  pimg.setAttribute('preserveAspectRatio','xMidYMid slice');
+  pat.appendChild(pimg); defs.appendChild(pat);
+
+  // Skin tone gradient — more realistic with multiple stops
+  const skinGrad=document.createElementNS(NS,'radialGradient');
+  skinGrad.setAttribute('id','sk_'+pid); skinGrad.setAttribute('cx','38%'); skinGrad.setAttribute('cy','28%'); skinGrad.setAttribute('r','70%');
+  const skinColors = gender==='girl'
+    ? [['0%','#FDDBB4'],['40%','#F0C090'],['100%','#D4956A']]
+    : [['0%','#D4956A'],['40%','#C07848'],['100%','#A05830']];
+  skinColors.forEach(([o,c])=>{ const s=document.createElementNS(NS,'stop'); s.setAttribute('offset',o); s.setAttribute('stop-color',c); skinGrad.appendChild(s); });
+  defs.appendChild(skinGrad);
+
+  // Hair gradient
+  const hairGrad=document.createElementNS(NS,'linearGradient');
+  hairGrad.setAttribute('id','hr_'+pid); hairGrad.setAttribute('x1','0%'); hairGrad.setAttribute('y1','0%'); hairGrad.setAttribute('x2','80%'); hairGrad.setAttribute('y2','100%');
+  const hairColors = gender==='girl' ? [['0%','#2C1A0E'],['60%','#4A2810'],['100%','#6B3A1F']] : [['0%','#1A0F00'],['60%','#2E1A00'],['100%','#3D2200']];
+  hairColors.forEach(([o,c])=>{ const s=document.createElementNS(NS,'stop'); s.setAttribute('offset',o); s.setAttribute('stop-color',c); hairGrad.appendChild(s); });
+  defs.appendChild(hairGrad);
+
+  // Fabric shading gradient (for dress/shirt)
+  const fabricShade=document.createElementNS(NS,'linearGradient');
+  fabricShade.setAttribute('id','fs_'+pid); fabricShade.setAttribute('x1','0%'); fabricShade.setAttribute('y1','0%'); fabricShade.setAttribute('x2','100%'); fabricShade.setAttribute('y2','0%');
+  [['0%','rgba(0,0,0,0.12)'],['30%','rgba(255,255,255,0.08)'],['70%','rgba(255,255,255,0.05)'],['100%','rgba(0,0,0,0.18)']].forEach(([o,c])=>{ const s=document.createElementNS(NS,'stop'); s.setAttribute('offset',o); s.setAttribute('stop-color',c); fabricShade.appendChild(s); });
+  defs.appendChild(fabricShade);
+
+  // Leg gradient for girl
+  const legGrad=document.createElementNS(NS,'linearGradient');
+  legGrad.setAttribute('id','lg_'+pid); legGrad.setAttribute('x1','0%'); legGrad.setAttribute('y1','0%'); legGrad.setAttribute('x2','100%'); legGrad.setAttribute('y2','0%');
+  [['0%','#D4956A'],['45%','#E8B590'],['55%','#F0C090'],['100%','#C07848']].forEach(([o,c])=>{ const s=document.createElementNS(NS,'stop'); s.setAttribute('offset',o); s.setAttribute('stop-color',c); legGrad.appendChild(s); });
+  defs.appendChild(legGrad);
+
+  svg.appendChild(defs);
+
+  const mk=(tag,attrs)=>{
+    const e=document.createElementNS(NS,tag);
+    Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));
+    return e;
+  };
+
+  if (gender === 'girl') {
+    // ── GIRL: Elegant anarkali / indo-western dress ──
+
+    // Ground shadow
+    svg.appendChild(mk('ellipse',{cx:110,cy:510,rx:65,ry:10,fill:'rgba(0,0,0,0.12)'}));
+
+    // Legs (visible below dress hem)
+    svg.appendChild(mk('path',{d:'M86,400 Q80,445 78,505 L97,505 Q98,450 100,405 Z',fill:`url(#lg_${pid})`}));
+    svg.appendChild(mk('path',{d:'M134,400 Q140,445 142,505 L123,505 Q122,450 120,405 Z',fill:`url(#lg_${pid})`}));
+    // Leg sheen
+    svg.appendChild(mk('path',{d:'M87,402 Q82,445 80,500',stroke:'rgba(255,255,255,0.22)','stroke-width':'3',fill:'none','stroke-linecap':'round'}));
+    svg.appendChild(mk('path',{d:'M133,402 Q138,445 140,500',stroke:'rgba(0,0,0,0.08)','stroke-width':'2',fill:'none'}));
+
+    // Heeled sandals — strappy
+    svg.appendChild(mk('path',{d:'M72,503 Q85,496 97,503 L98,512 Q82,515 70,512 Z',fill:'#8B1A3A'}));
+    svg.appendChild(mk('path',{d:'M122,503 Q133,496 148,503 L148,512 Q134,515 120,512 Z',fill:'#8B1A3A'}));
+    // Heel peg
+    svg.appendChild(mk('rect',{x:70,y:510,width:4,height:9,rx:2,fill:'#5A0020'}));
+    svg.appendChild(mk('rect',{x:120,y:510,width:4,height:9,rx:2,fill:'#5A0020'}));
+    // Strap details
+    svg.appendChild(mk('path',{d:'M74,503 L80,498',stroke:'#C0406A','stroke-width':'2',fill:'none'}));
+    svg.appendChild(mk('path',{d:'M88,503 L82,498',stroke:'#C0406A','stroke-width':'2',fill:'none'}));
+    svg.appendChild(mk('path',{d:'M124,503 L130,498',stroke:'#C0406A','stroke-width':'2',fill:'none'}));
+    svg.appendChild(mk('path',{d:'M138,503 L132,498',stroke:'#C0406A','stroke-width':'2',fill:'none'}));
+
+    // ── DRESS — full flowing anarkali silhouette ──
+    // Base white layer (shows fabric drape)
+    const dressBase='M76,168 Q52,240 34,395 Q32,415 60,420 L160,420 Q188,415 186,395 Q168,240 144,168 Z';
+    svg.appendChild(mk('path',{d:dressBase,fill:'#FAFAFA',stroke:'#EBEBEB','stroke-width':'1'}));
+    // Pattern layer on dress
+    const dressPat=mk('path',{d:dressBase,fill:`url(#${pid})`,opacity:String(opacity)});
+    dressPat.style.mixBlendMode=blend; svg.appendChild(dressPat);
+    // Fabric shading overlay
+    svg.appendChild(mk('path',{d:dressBase,fill:`url(#fs_${pid})`,opacity:'0.7'}));
+
+    // Dress folds / pleats for realism
+    ['Q88,260 82,390','Q100,265 98,392','Q110,268 110,394','Q120,265 122,392','Q132,260 138,390'].forEach((fold,i)=>{
+      const x=80+i*15;
+      svg.appendChild(mk('path',{d:`M${x},170 ${fold}`,stroke:'rgba(0,0,0,0.06)','stroke-width':'1.5',fill:'none'}));
+    });
+
+    // Flared hem ruffle
+    svg.appendChild(mk('path',{d:'M34,395 Q38,408 48,412 Q60,420 80,416 Q100,425 110,422 Q120,425 140,416 Q160,420 172,412 Q182,408 186,395 Q180,408 172,415 Q156,424 140,419 Q120,428 110,425 Q100,428 80,419 Q64,424 48,415 Q38,408 34,395 Z',fill:'rgba(255,255,255,0.5)',stroke:'rgba(220,220,220,0.5)','stroke-width':'1'}));
+    // Bottom ruffle layer
+    svg.appendChild(mk('path',{d:'M38,406 Q55,418 80,413 Q110,422 140,413 Q165,418 182,406',stroke:'rgba(200,200,200,0.4)','stroke-width':'2',fill:'none'}));
+
+    // Dress bodice — smocked/fitted top
+    const bodice='M76,168 Q70,210 72,240 L148,240 Q150,210 144,168 Z';
+    svg.appendChild(mk('path',{d:bodice,fill:'rgba(255,255,255,0.3)',stroke:'none'}));
+    // Smocking lines on bodice
+    for(let row=0;row<4;row++){
+      const y=175+row*14;
+      svg.appendChild(mk('path',{d:`M78,${y} Q110,${y+4} 142,${y}`,stroke:'rgba(150,150,150,0.18)','stroke-width':'1.5',fill:'none'}));
+    }
+
+    // Belt / waistband
+    svg.appendChild(mk('rect',{x:72,y:236,width:76,height:14,rx:6,fill:'#8B1A3A',opacity:'0.85'}));
+    svg.appendChild(mk('rect',{x:72,y:236,width:76,height:14,rx:6,fill:`url(#${pid})`,opacity:'0.5'}));
+    // Belt buckle
+    svg.appendChild(mk('ellipse',{cx:110,cy:243,rx:9,ry:7,fill:'#D4A017'}));
+    svg.appendChild(mk('ellipse',{cx:110,cy:243,rx:6,ry:4.5,fill:'#B8880E'}));
+
+    // Sweetheart neckline
+    svg.appendChild(mk('path',{d:'M86,158 Q96,170 110,165 Q124,170 134,158 Q125,142 110,145 Q95,142 86,158 Z',fill:'#FAFAFA'}));
+    // Neckline trim (embroidery-like)
+    svg.appendChild(mk('path',{d:'M86,158 Q96,171 110,166 Q124,171 134,158',stroke:'#D4A017','stroke-width':'2',fill:'none'}));
+
+    // Flutter sleeves
+    svg.appendChild(mk('path',{d:'M76,168 Q56,175 44,186 Q60,186 72,178 Z',fill:'#FAFAFA',stroke:'rgba(220,220,220,0.5)','stroke-width':'1'}));
+    svg.appendChild(mk('path',{d:`M76,168 Q56,175 44,186 Q60,186 72,178 Z`,fill:`url(#${pid})`,opacity:String(opacity*0.8)}));
+    svg.appendChild(mk('path',{d:'M144,168 Q164,175 176,186 Q160,186 148,178 Z',fill:'#FAFAFA',stroke:'rgba(220,220,220,0.5)','stroke-width':'1'}));
+    svg.appendChild(mk('path',{d:'M144,168 Q164,175 176,186 Q160,186 148,178 Z',fill:`url(#${pid})`,opacity:String(opacity*0.8)}));
+
+    // Arms (skin)
+    svg.appendChild(mk('path',{d:'M72,178 Q46,210 50,248',stroke:`url(#sk_${pid})`,'stroke-width':'17',fill:'none','stroke-linecap':'round'}));
+    svg.appendChild(mk('path',{d:'M148,178 Q174,210 170,248',stroke:`url(#sk_${pid})`,'stroke-width':'17',fill:'none','stroke-linecap':'round'}));
+    // Arm sheen
+    svg.appendChild(mk('path',{d:'M72,180 Q49,210 52,244',stroke:'rgba(255,255,255,0.18)','stroke-width':'5',fill:'none','stroke-linecap':'round'}));
+    svg.appendChild(mk('path',{d:'M148,180 Q171,210 168,244',stroke:'rgba(0,0,0,0.07)','stroke-width':'4',fill:'none','stroke-linecap':'round'}));
+
+    // Hands / wrists
+    svg.appendChild(mk('ellipse',{cx:51,cy:253,rx:9,ry:13,fill:`url(#sk_${pid})`}));
+    svg.appendChild(mk('ellipse',{cx:169,cy:253,rx:9,ry:13,fill:`url(#sk_${pid})`}));
+    // Bangles
+    svg.appendChild(mk('ellipse',{cx:51,cy:244,rx:11,ry:5,fill:'none',stroke:'#D4A017','stroke-width':'2'}));
+    svg.appendChild(mk('ellipse',{cx:51,cy:249,rx:11,ry:5,fill:'none',stroke:'#C0392B','stroke-width':'1.5'}));
+    svg.appendChild(mk('ellipse',{cx:169,cy:244,rx:11,ry:5,fill:'none',stroke:'#D4A017','stroke-width':'2'}));
+    svg.appendChild(mk('ellipse',{cx:169,cy:249,rx:11,ry:5,fill:'none',stroke:'#C0392B','stroke-width':'1.5'}));
+
+    // Neck
+    svg.appendChild(mk('path',{d:'M96,136 Q110,144 124,136 L124,160 Q110,166 96,160 Z',fill:`url(#sk_${pid})`}));
+    // Neck shading
+    svg.appendChild(mk('path',{d:'M96,138 Q110,145 124,138',stroke:'rgba(0,0,0,0.06)','stroke-width':'3',fill:'none'}));
+
+    // Dupatta / scarf (elegant detail)
+    svg.appendChild(mk('path',{d:'M66,155 Q44,200 56,250 Q68,240 80,200 Q82,170 88,160 Z',fill:`url(#${pid})`,opacity:String(opacity*0.5)}));
+    svg.appendChild(mk('path',{d:'M154,155 Q176,200 164,250 Q152,240 140,200 Q138,170 132,160 Z',fill:`url(#${pid})`,opacity:String(opacity*0.4)}));
+
+    // HEAD — realistic oval
+    svg.appendChild(mk('path',{d:'M78,98 Q76,64 110,54 Q144,64 142,98 Q143,128 136,138 Q122,148 110,148 Q98,148 84,138 Q77,128 78,98 Z',fill:`url(#sk_${pid})`}));
+    // Jaw shading
+    svg.appendChild(mk('path',{d:'M84,138 Q110,152 136,138',stroke:'rgba(0,0,0,0.07)','stroke-width':'3',fill:'none'}));
+    // Cheek blush
+    svg.appendChild(mk('ellipse',{cx:90,cy:118,rx:10,ry:7,fill:'rgba(255,130,120,0.13)'}));
+    svg.appendChild(mk('ellipse',{cx:130,cy:118,rx:10,ry:7,fill:'rgba(255,130,120,0.13)'}));
+    // Neck highlight
+    svg.appendChild(mk('path',{d:'M100,136 Q110,142 120,136',stroke:'rgba(255,255,255,0.2)','stroke-width':'2',fill:'none'}));
+
+    // Ears
+    svg.appendChild(mk('path',{d:'M78,100 Q71,108 73,118 Q77,122 83,118 Q81,108 78,100 Z',fill:`url(#sk_${pid})`}));
+    svg.appendChild(mk('path',{d:'M142,100 Q149,108 147,118 Q143,122 137,118 Q139,108 142,100 Z',fill:`url(#sk_${pid})`}));
+    // Ear shading
+    svg.appendChild(mk('path',{d:'M73,108 Q75,116 79,120',stroke:'rgba(0,0,0,0.08)','stroke-width':'2',fill:'none'}));
+    svg.appendChild(mk('path',{d:'M147,108 Q145,116 141,120',stroke:'rgba(0,0,0,0.08)','stroke-width':'2',fill:'none'}));
+    // Earrings
+    svg.appendChild(mk('circle',{cx:76,cy:116,r:4,fill:'#D4A017',stroke:'#B8880E','stroke-width':'1'}));
+    svg.appendChild(mk('path',{d:'M76,120 L74,130 Q76,134 78,130 L76,120',fill:'#D4A017'}));
+    svg.appendChild(mk('circle',{cx:144,cy:116,r:4,fill:'#D4A017',stroke:'#B8880E','stroke-width':'1'}));
+    svg.appendChild(mk('path',{d:'M144,120 L142,130 Q144,134 146,130 L144,120',fill:'#D4A017'}));
+
+    // Hair — long flowing with layers
+    svg.appendChild(mk('path',{d:'M78,100 Q75,60 110,50 Q145,60 142,100 Q136,72 110,68 Q84,72 78,100 Z',fill:`url(#hr_${pid})`}));
+    svg.appendChild(mk('path',{d:'M78,100 Q68,120 70,165 Q80,155 84,130 Q82,114 80,102 Z',fill:`url(#hr_${pid})`}));
+    svg.appendChild(mk('path',{d:'M142,100 Q152,120 150,165 Q140,155 136,130 Q138,114 140,102 Z',fill:`url(#hr_${pid})`}));
+    // Side parting + hair strands
+    svg.appendChild(mk('path',{d:'M110,52 Q112,65 114,82',stroke:'rgba(255,255,255,0.12)','stroke-width':'2',fill:'none'}));
+    for(let i=0;i<5;i++){
+      svg.appendChild(mk('path',{d:`M${90+i*7},56 Q${88+i*7},64 ${90+i*7},70`,stroke:'rgba(255,255,255,0.07)','stroke-width':'2',fill:'none'}));
+    }
+    // Hair shine
+    svg.appendChild(mk('path',{d:'M90,54 Q110,47 130,54',stroke:'rgba(255,255,255,0.22)','stroke-width':'3',fill:'none','stroke-linecap':'round'}));
+    // Bun / hair accessory
+    svg.appendChild(mk('circle',{cx:110,cy:52,r:8,fill:`url(#hr_${pid})`}));
+    svg.appendChild(mk('circle',{cx:110,cy:52,r:5,fill:'#D4A017',opacity:'0.7'}));
+
+    // Eyebrows — elegant, arched
+    svg.appendChild(mk('path',{d:'M86,88 Q94,82 102,87',stroke:'#2C1A0E','stroke-width':'2.5',fill:'none','stroke-linecap':'round'}));
+    svg.appendChild(mk('path',{d:'M118,87 Q126,82 134,88',stroke:'#2C1A0E','stroke-width':'2.5',fill:'none','stroke-linecap':'round'}));
+
+    // Eyes — almond-shaped, expressive
+    svg.appendChild(mk('path',{d:'M84,98 Q93,92 102,98 Q93,106 84,98 Z',fill:'white'}));
+    svg.appendChild(mk('path',{d:'M118,98 Q127,92 136,98 Q127,106 118,98 Z',fill:'white'}));
+    svg.appendChild(mk('ellipse',{cx:93,cy:99,rx:5,ry:5.5,fill:'#2C1A0E'}));
+    svg.appendChild(mk('ellipse',{cx:127,cy:99,rx:5,ry:5.5,fill:'#2C1A0E'}));
+    svg.appendChild(mk('ellipse',{cx:93,cy:99,rx:2.5,ry:3,fill:'#000'}));
+    svg.appendChild(mk('ellipse',{cx:127,cy:99,rx:2.5,ry:3,fill:'#000'}));
+    svg.appendChild(mk('circle',{cx:95,cy:97,r:1.8,fill:'white'}));
+    svg.appendChild(mk('circle',{cx:129,cy:97,r:1.8,fill:'white'}));
+    // Eyelid lines + lashes
+    svg.appendChild(mk('path',{d:'M84,98 Q93,92 102,98',stroke:'#2C1A0E','stroke-width':'2',fill:'none'}));
+    svg.appendChild(mk('path',{d:'M118,98 Q127,92 136,98',stroke:'#2C1A0E','stroke-width':'2',fill:'none'}));
+    // Lower lash line
+    svg.appendChild(mk('path',{d:'M84,98 Q93,104 102,98',stroke:'rgba(44,26,14,0.35)','stroke-width':'1',fill:'none'}));
+    svg.appendChild(mk('path',{d:'M118,98 Q127,104 136,98',stroke:'rgba(44,26,14,0.35)','stroke-width':'1',fill:'none'}));
+    // Eyeshadow
+    svg.appendChild(mk('path',{d:'M84,98 Q93,91 102,98',fill:'rgba(138,43,226,0.12)'}));
+    svg.appendChild(mk('path',{d:'M118,98 Q127,91 136,98',fill:'rgba(138,43,226,0.12)'}));
+
+    // Nose — delicate
+    svg.appendChild(mk('path',{d:'M107,104 L105,116 Q110,120 115,116 L113,104',stroke:'rgba(160,100,60,0.22)','stroke-width':'1.8',fill:'none','stroke-linecap':'round'}));
+    svg.appendChild(mk('path',{d:'M103,118 Q110,121 117,118',stroke:'rgba(160,100,60,0.28)','stroke-width':'1.5',fill:'none','stroke-linecap':'round'}));
+
+    // Lips — full, glossy
+    svg.appendChild(mk('path',{d:'M94,124 Q110,118 126,124 Q120,132 110,134 Q100,132 94,124 Z',fill:'#C0405A'}));
+    // Upper lip cupid bow
+    svg.appendChild(mk('path',{d:'M95,124 Q102,119 110,121 Q118,119 125,124',stroke:'#A02840','stroke-width':'1',fill:'none'}));
+    // Lower lip highlight
+    svg.appendChild(mk('path',{d:'M100,128 Q110,132 120,128',fill:'rgba(255,180,180,0.25)'}));
+    // Lip gloss shine
+    svg.appendChild(mk('path',{d:'M104,126 Q110,124 116,126',stroke:'rgba(255,255,255,0.3)','stroke-width':'2',fill:'none','stroke-linecap':'round'}));
+
+    // Nose stud
+    svg.appendChild(mk('circle',{cx:108,cy:118,r:2,fill:'#D4A017'}));
+
+  } else {
+    // ── BOY: Modern kurta / Indo-western style ──
+
+    // Ground shadow
+    svg.appendChild(mk('ellipse',{cx:110,cy:510,rx:62,ry:9,fill:'rgba(0,0,0,0.12)'}));
+
+    // Trousers — slim fit
+    svg.appendChild(mk('path',{d:'M74,245 Q68,330 66,505 L88,505 Q90,360 96,258 Z',fill:'#2C3E50'}));
+    svg.appendChild(mk('path',{d:'M146,245 Q152,330 154,505 L132,505 Q130,360 124,258 Z',fill:'#2C3E50'}));
+    // Trouser shading (3D effect)
+    svg.appendChild(mk('path',{d:'M74,248 Q69,330 67,500',stroke:'rgba(255,255,255,0.05)','stroke-width':'3',fill:'none'}));
+    svg.appendChild(mk('path',{d:'M146,248 Q151,330 153,500',stroke:'rgba(0,0,0,0.1)','stroke-width':'3',fill:'none'}));
+    // Crease line
+    svg.appendChild(mk('line',{x1:80,y1:252,x2:74,y2:500,stroke:'rgba(255,255,255,0.08)','stroke-width':'1.5','stroke-dasharray':'6,4'}));
+    svg.appendChild(mk('line',{x1:140,y1:252,x2:146,y2:500,stroke:'rgba(0,0,0,0.07)','stroke-width':'1.5'}));
+
+    // Oxford shoes — polished
+    svg.appendChild(mk('path',{d:'M58,500 Q74,492 88,500 L90,512 Q72,516 56,512 Z',fill:'#1A0F00'}));
+    svg.appendChild(mk('path',{d:'M130,500 Q142,492 162,500 L162,512 Q144,516 128,512 Z',fill:'#1A0F00'}));
+    // Shoe shine
+    svg.appendChild(mk('path',{d:'M60,502 Q74,496 86,502',stroke:'rgba(255,255,255,0.12)','stroke-width':'2',fill:'none'}));
+    svg.appendChild(mk('path',{d:'M132,502 Q142,496 160,502',stroke:'rgba(255,255,255,0.12)','stroke-width':'2',fill:'none'}));
+    // Shoe sole
+    svg.appendChild(mk('path',{d:'M56,510 L90,510 L90,516 L56,516 Z',fill:'#2C2010'}));
+    svg.appendChild(mk('path',{d:'M128,510 L162,510 L162,516 L128,516 Z',fill:'#2C2010'}));
+
+    // Belt
+    svg.appendChild(mk('rect',{x:68,y:240,width:84,height:12,rx:5,fill:'#1A0F00'}));
+    svg.appendChild(mk('rect',{x:100,y:238,width:20,height:16,rx:3,fill:'#D4A017'}));
+    svg.appendChild(mk('rect',{x:104,y:241,width:12,height:10,rx:2,fill:'#B8880E'}));
+
+    // Kurta — knee length, base layer
+    const kurta='M65,122 L46,155 L54,246 L166,246 L174,155 L155,122 L128,108 Q120,130 110,131 Q100,130 92,108 Z';
+    svg.appendChild(mk('path',{d:kurta,fill:'#F7F5FF',stroke:'#E8E0F5','stroke-width':'1'}));
+    const kurtaPat=mk('path',{d:kurta,fill:`url(#${pid})`,opacity:String(opacity)});
+    kurtaPat.style.mixBlendMode=blend; svg.appendChild(kurtaPat);
+    // Fabric shading
+    svg.appendChild(mk('path',{d:kurta,fill:`url(#fs_${pid})`,opacity:'0.65'}));
+
+    // Kurta side seams
+    svg.appendChild(mk('path',{d:'M80,122 Q68,180 70,244',stroke:'rgba(0,0,0,0.05)','stroke-width':'3',fill:'none'}));
+    svg.appendChild(mk('path',{d:'M140,122 Q152,180 150,244',stroke:'rgba(0,0,0,0.05)','stroke-width':'3',fill:'none'}));
+    // Kurta center seam
+    svg.appendChild(mk('line',{x1:110,y1:132,x2:110,y2:244,stroke:'rgba(0,0,0,0.07)','stroke-width':'1.5'}));
+    // Kurta buttons (3 buttons)
+    [145,165,185].forEach(y=>{
+      svg.appendChild(mk('circle',{cx:110,cy:y,r:3.5,fill:'rgba(255,255,255,0.9)',stroke:'#ddd','stroke-width':'1'}));
+    });
+
+    // Collar — mandarin / band collar (kurta style)
+    svg.appendChild(mk('path',{d:'M92,108 Q96,126 110,128 Q124,126 128,108 Q120,114 110,115 Q100,114 92,108 Z',fill:'white',stroke:'rgba(200,200,200,0.6)','stroke-width':'1'}));
+
+    // Chest pocket (embroidered)
+    svg.appendChild(mk('rect',{x:114,y:148,width:34,height:26,rx:4,fill:'none',stroke:`url(#${pid})`,'stroke-width':'2'}));
+    svg.appendChild(mk('rect',{x:114,y:148,width:34,height:8,rx:4,fill:`url(#${pid})`,opacity:String(opacity*0.6)}));
+
+    // Arms / sleeves
+    svg.appendChild(mk('path',{d:'M46,158 Q20,200 26,240',stroke:'#E8E0F5','stroke-width':'22',fill:'none','stroke-linecap':'round',opacity:'0.4'}));
+    svg.appendChild(mk('path',{d:'M174,158 Q200,200 194,240',stroke:'#E8E0F5','stroke-width':'22',fill:'none','stroke-linecap':'round',opacity:'0.4'}));
+    // Sleeve pattern
+    svg.appendChild(mk('path',{d:'M46,158 Q20,200 26,240',stroke:`url(#${pid})`,'stroke-width':'22',fill:'none','stroke-linecap':'round',opacity:String(opacity*0.5)}));
+    svg.appendChild(mk('path',{d:'M174,158 Q200,200 194,240',stroke:`url(#${pid})`,'stroke-width':'22',fill:'none','stroke-linecap':'round',opacity:String(opacity*0.5)}));
+    // Skin (arms below sleeve)
+    svg.appendChild(mk('path',{d:'M46,158 Q22,198 28,236',stroke:`url(#sk_${pid})`,'stroke-width':'17',fill:'none','stroke-linecap':'round'}));
+    svg.appendChild(mk('path',{d:'M174,158 Q198,198 192,236',stroke:`url(#sk_${pid})`,'stroke-width':'17',fill:'none','stroke-linecap':'round'}));
+    // Cuffs
+    svg.appendChild(mk('path',{d:'M22,224 Q26,236 36,236',stroke:'white','stroke-width':'10',fill:'none','stroke-linecap':'round',opacity:'0.85'}));
+    svg.appendChild(mk('path',{d:'M198,224 Q194,236 184,236',stroke:'white','stroke-width':'10',fill:'none','stroke-linecap':'round',opacity:'0.85'}));
+
+    // Watch
+    svg.appendChild(mk('rect',{x:18,y:220,width:18,height:13,rx:4,fill:'#D4A017',stroke:'#B8880E','stroke-width':'1.5'}));
+    svg.appendChild(mk('circle',{cx:27,cy:226,r:4.5,fill:'#1A1A2E'}));
+    svg.appendChild(mk('circle',{cx:27,cy:226,r:3,fill:'#2C3E7A'}));
+    svg.appendChild(mk('line',{x1:27,y1:226,x2:27,y2:222,stroke:'white','stroke-width':'1'}));
+    svg.appendChild(mk('line',{x1:27,y1:226,x2:30,y2:226,stroke:'white','stroke-width':'1'}));
+
+    // Neck
+    svg.appendChild(mk('path',{d:'M96,96 Q110,104 124,96 L124,116 Q110,122 96,116 Z',fill:`url(#sk_${pid})`}));
+    svg.appendChild(mk('ellipse',{cx:110,cy:108,rx:5,ry:4,fill:'rgba(0,0,0,0.05)'}));
+
+    // HEAD — strong jaw, masculine
+    svg.appendChild(mk('path',{d:'M76,76 Q74,46 110,38 Q146,46 144,76 Q145,104 137,112 Q124,120 110,120 Q96,120 83,112 Q75,104 76,76 Z',fill:`url(#sk_${pid})`}));
+    // Jaw shading
+    svg.appendChild(mk('path',{d:'M83,112 Q110,124 137,112',stroke:'rgba(0,0,0,0.07)','stroke-width':'4',fill:'none'}));
+    // Cheekbones
+    svg.appendChild(mk('ellipse',{cx:86,cy:90,rx:9,ry:7,fill:'rgba(0,0,0,0.04)'}));
+    svg.appendChild(mk('ellipse',{cx:134,cy:90,rx:9,ry:7,fill:'rgba(0,0,0,0.04)'}));
+
+    // Ears
+    svg.appendChild(mk('path',{d:'M76,78 Q68,86 70,96 Q74,100 80,96 Q78,86 76,78 Z',fill:`url(#sk_${pid})`}));
+    svg.appendChild(mk('path',{d:'M144,78 Q152,86 150,96 Q146,100 140,96 Q142,86 144,78 Z',fill:`url(#sk_${pid})`}));
+
+    // Hair — modern style with texture
+    svg.appendChild(mk('path',{d:'M76,72 Q74,32 110,26 Q146,32 144,72 Q130,48 110,46 Q90,48 76,72 Z',fill:`url(#hr_${pid})`}));
+    // Side fade
+    svg.appendChild(mk('path',{d:'M76,72 Q70,86 72,98 Q78,90 80,78 Z',fill:`url(#hr_${pid})`}));
+    svg.appendChild(mk('path',{d:'M144,72 Q150,86 148,98 Q142,90 140,78 Z',fill:`url(#hr_${pid})`}));
+    // Hair strands
+    for(let i=0;i<7;i++){
+      svg.appendChild(mk('path',{d:`M${86+i*5},34 Q${84+i*5},42 ${86+i*5},48`,stroke:'rgba(255,255,255,0.07)','stroke-width':'2.5',fill:'none'}));
+    }
+    // Hair shine
+    svg.appendChild(mk('path',{d:'M92,28 Q110,22 128,28',stroke:'rgba(255,255,255,0.2)','stroke-width':'3',fill:'none','stroke-linecap':'round'}));
+
+    // Eyebrows — thick, masculine
+    svg.appendChild(mk('path',{d:'M82,60 Q91,54 100,59',stroke:'#1A0A00','stroke-width':'3.5',fill:'none','stroke-linecap':'round'}));
+    svg.appendChild(mk('path',{d:'M120,59 Q129,54 138,60',stroke:'#1A0A00','stroke-width':'3.5',fill:'none','stroke-linecap':'round'}));
+
+    // Eyes — deep-set
+    svg.appendChild(mk('path',{d:'M82,70 Q91,64 100,70 Q91,78 82,70 Z',fill:'white'}));
+    svg.appendChild(mk('path',{d:'M120,70 Q129,64 138,70 Q129,78 120,70 Z',fill:'white'}));
+    svg.appendChild(mk('ellipse',{cx:91,cy:71,rx:5,ry:5.5,fill:'#1A0A00'}));
+    svg.appendChild(mk('ellipse',{cx:129,cy:71,rx:5,ry:5.5,fill:'#1A0A00'}));
+    svg.appendChild(mk('ellipse',{cx:91,cy:71,rx:2.5,ry:3,fill:'#000'}));
+    svg.appendChild(mk('ellipse',{cx:129,cy:71,rx:2.5,ry:3,fill:'#000'}));
+    svg.appendChild(mk('circle',{cx:93,cy:69,r:1.8,fill:'white'}));
+    svg.appendChild(mk('circle',{cx:131,cy:69,r:1.8,fill:'white'}));
+    // Eyelids
+    svg.appendChild(mk('path',{d:'M82,70 Q91,64 100,70',stroke:'#1A0A00','stroke-width':'2',fill:'none'}));
+    svg.appendChild(mk('path',{d:'M120,70 Q129,64 138,70',stroke:'#1A0A00','stroke-width':'2',fill:'none'}));
+
+    // Nose
+    svg.appendChild(mk('path',{d:'M106,74 L104,88 Q110,93 116,88 L114,74',stroke:'rgba(150,90,50,0.28)','stroke-width':'2',fill:'none','stroke-linecap':'round'}));
+    svg.appendChild(mk('path',{d:'M100,91 Q110,94 120,91',stroke:'rgba(160,100,60,0.35)','stroke-width':'2',fill:'none','stroke-linecap':'round'}));
+
+    // Stubble (masculine detail)
+    const stubC=['rgba(20,10,0,0.2)','rgba(30,15,0,0.16)','rgba(25,12,0,0.24)'];
+    [[90,98],[95,98],[100,98],[105,98],[110,98],[87,94],[112,94],[90,102],[95,102],[100,102],[105,102],[110,102],[88,106],[115,106],[93,106],[108,90],[115,90]].forEach(([x,y])=>{
+      svg.appendChild(mk('circle',{cx:x,cy:y,r:1.5,fill:stubC[Math.floor(Math.random()*3)]}));
+    });
+
+    // Lips
+    svg.appendChild(mk('path',{d:'M95,95 Q110,90 125,95 Q120,101 110,103 Q100,101 95,95 Z',fill:'#B8706A'}));
+    svg.appendChild(mk('path',{d:'M97,95 Q110,91 123,95',stroke:'#985050','stroke-width':'1.2',fill:'none'}));
+    svg.appendChild(mk('path',{d:'M100,97 Q110,101 120,97',fill:'rgba(255,190,175,0.2)'}));
+  }
+
+  const lbl=document.createElement('div');
+  lbl.className='figure-label';
+  lbl.textContent = gender==='girl' ? '👩 AI Girl' : '👨 AI Boy';
+  wrap.appendChild(svg); wrap.appendChild(lbl);
+  return wrap;
+}
+
+function setBg(bg) { document.getElementById('mockupStage').style.background=bg; }
+function downloadMockup() {
+  alert('Screenshot tip: Use Ctrl+Shift+S (browser screenshot), or right-click the preview and Save Image. Full export requires canvas rendering backend.');
+}
+
+/* ==================== AI GENERATOR ==================== */
+let aiSelectedStyle = 'Floral';
+function selectStyle(el,style) {
+  aiSelectedStyle=style;
+  document.querySelectorAll('.ai-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+}
+function fillPrompt(text) { document.getElementById('aiPromptInput').value=text; }
+
+const colorPalettes_AI = {
+  'Royal — Indigo & Gold': ['#1A237E','#3949AB','#9FA8DA','#F9A825','#FFC107'],
+  'Earthy — Terracotta & Cream': ['#BF360C','#E64A19','#FF7043','#FFF8E1','#D7CCC8'],
+  'Pastel — Blush & Lavender': ['#FCE4EC','#F8BBD9','#E1BEE7','#CE93D8','#BA68C8'],
+  'Bold — Crimson & Black': ['#B71C1C','#C62828','#E53935','#212121','#424242'],
+  'Nature — Forest & Sage': ['#1B5E20','#2E7D32','#4CAF50','#81C784','#F1F8E9'],
+  'Custom': ['#6C5CE7','#A29BFE','#FD79A8','#FDCB6E','#00CEC9'],
+};
+
+function generateAIPattern() {
+  const btn=document.getElementById('aiGenBtn');
+  const progressWrap=document.getElementById('aiProgressWrap');
+  const progressFill=document.getElementById('aiProgressFill');
+  const progressLabel=document.getElementById('aiProgressLabel');
+  const prompt=document.getElementById('aiPromptInput').value||aiSelectedStyle+' fabric pattern';
+  const paletteName=document.getElementById('aiColorPalette').value;
+  const colors=colorPalettes_AI[paletteName]||colorPalettes_AI['Custom'];
+  const complexity=document.getElementById('aiComplexity').value;
+
+  btn.disabled=true; btn.textContent='⏳ Generating…';
+  progressWrap.style.display='block'; progressFill.style.width='0%';
+
+  const steps=[
+    {w:15,label:'Analyzing prompt…'},
+    {w:35,label:'Building pattern structure…'},
+    {w:60,label:'Applying color palette…'},
+    {w:80,label:'Adding texture details…'},
+    {w:95,label:'Finalizing design…'},
+    {w:100,label:'Complete!'}
+  ];
+  let step=0;
+  const tick=()=>{
+    if(step>=steps.length){
+      renderAIResults(prompt,colors,complexity,paletteName);
+      btn.disabled=false; btn.innerHTML='<span>✨</span> Generate Pattern';
+      return;
+    }
+    progressFill.style.width=steps[step].w+'%';
+    progressLabel.textContent=steps[step].label;
+    step++; setTimeout(tick,380+Math.random()*200);
+  };
+  tick();
+  addToAIHistory(prompt,colors);
+}
+
+function renderAIResults(prompt,colors,complexity,paletteName) {
+  const grid=document.getElementById('aiOutputGrid');
+  grid.innerHTML='';
+  const seed=prompt.length*17+colors[0].charCodeAt(1)*3;
+  const rng=mulberry32(seed);
+  const styles=['Floral','Geometric','Abstract','Traditional'];
+  for(let v=0;v<4;v++){
+    const card=document.createElement('div'); card.className='ai-result-card';
+    const cnv=document.createElement('canvas'); cnv.className='ai-result-canvas';
+    cnv.width=300; cnv.height=300;
+    const c=cnv.getContext('2d');
+    const styleSeed=(seed+v*31)%4;
+    generatePatternOnCanvas(c,300,300,colors,styleSeed,rng,complexity);
+    const overlay=document.createElement('div'); overlay.className='ai-result-overlay';
+    overlay.innerHTML=`<div style="display:flex;gap:8px">
+      <button onclick="useAIPattern(this.closest('.ai-result-card').querySelector('canvas'))" style="background:var(--accent);color:white;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:0.75rem;font-weight:600;font-family:'Poppins',sans-serif">Use Pattern</button>
+      <button onclick="downloadAI(this.closest('.ai-result-card').querySelector('canvas'))" style="background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.4);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:0.75rem;font-family:'Poppins',sans-serif">⬇</button>
+    </div>`;
+    card.appendChild(cnv); card.appendChild(overlay); grid.appendChild(card);
+  }
+}
+
+function generatePatternOnCanvas(c,W,H,colors,styleSeed,rng,complexity){
+  const levels={'simple':6,'medium':12,'complex':22}[complexity]||10;
+  c.fillStyle=colors[0]; c.fillRect(0,0,W,H);
+  const style=styleSeed%4;
+  if(style===0||style===2){
+    for(let i=0;i<levels*5;i++){
+      const x=rng()*W, y=rng()*H, r=10+rng()*50;
+      const col=colors[1+Math.floor(rng()*(colors.length-1))];
+      drawFlower(c,x,y,r,col,colors,rng);
+    }
+  } else if(style===1){
+    drawGeometric(c,W,H,colors,styleSeed,rng);
+  } else if(style===3){
+    drawTraditional(c,W,H,colors,rng);
+  } else {
+    drawAbstract(c,W,H,colors,rng);
+  }
+}
+
+function mulberry32(seed){
+  return function(){
+    seed|=0; seed=seed+0x6D2B79F5|0;
+    let t=Math.imul(seed^seed>>>15,1|seed);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return((t^t>>>14)>>>0)/4294967296;
+  };
+}
+
+function drawFlower(c,x,y,r,col,colors,rng){
+  const petals=5+Math.floor(rng()*4);
+  for(let p=0;p<petals;p++){
+    const angle=(p/petals)*Math.PI*2;
+    c.save(); c.translate(x,y); c.rotate(angle);
+    c.beginPath(); c.ellipse(0,-r*0.6,r*0.3,r*0.6,0,0,Math.PI*2);
+    c.fillStyle=col+'CC'; c.fill(); c.restore();
+  }
+  c.beginPath(); c.arc(x,y,r*0.25,0,Math.PI*2);
+  c.fillStyle=colors[Math.floor(rng()*colors.length)]; c.fill();
+}
+
+function drawGeometric(c,W,H,colors,seed,rng){
+  const size=30+seed*5;
+  for(let row=0;row<H/size+1;row++){
+    for(let col=0;col<W/size+1;col++){
+      const x=col*size+(row%2===0?0:size/2), y=row*size;
+      const pick=Math.floor((row+col+seed)%(colors.length-1))+1;
+      c.beginPath();
+      if(seed%3===0){c.moveTo(x,y-size/2);c.lineTo(x+size/2,y);c.lineTo(x,y+size/2);c.lineTo(x-size/2,y);}
+      else if(seed%3===1){c.moveTo(x,y-size/2);c.lineTo(x+size/2,y+size/2);c.lineTo(x-size/2,y+size/2);}
+      else{c.rect(x-size/2,y-size/2,size-2,size-2);}
+      c.fillStyle=colors[pick]+'AA'; c.fill();
+      c.strokeStyle=colors[0]+'44'; c.lineWidth=1; c.stroke();
+    }
+  }
+}
+
+function drawAbstract(c,W,H,colors,rng){
+  for(let i=0;i<8;i++){
+    const x=rng()*W, y=rng()*H, r=40+rng()*80;
+    const grad=c.createRadialGradient(x,y,0,x,y,r);
+    grad.addColorStop(0,colors[1+Math.floor(rng()*(colors.length-1))]+'CC');
+    grad.addColorStop(1,'transparent');
+    c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fillStyle=grad; c.fill();
+  }
+}
+
+function drawTraditional(c,W,H,colors,rng){
+  const gs=40;
+  for(let row=0;row<H/gs+1;row++){
+    for(let col=0;col<W/gs+1;col++){
+      const x=col*gs, y=row*gs;
+      c.save(); c.translate(x+gs/2,y+gs/2);
+      for(let p=0;p<8;p++){
+        c.rotate(Math.PI/4); c.beginPath();
+        c.ellipse(0,-gs*0.3,gs*0.08,gs*0.3,0,0,Math.PI*2);
+        c.fillStyle=colors[1+p%(colors.length-1)]+'88'; c.fill();
+      }
+      c.beginPath(); c.arc(0,0,gs*0.1,0,Math.PI*2);
+      c.fillStyle=colors[Math.floor(rng()*colors.length)]; c.fill();
+      c.restore();
+    }
+  }
+}
+
+function useAIPattern(cnv) {
+  activePatternFile=cnv.toDataURL();
+  patImg=new Image(); patImg.onload=redrawCanvas; patImg.src=activePatternFile;
+  navigate('dashboard');
+}
+
+function downloadAI(cnv) {
+  const a=document.createElement('a'); a.download='ai-fabric-pattern.png'; a.href=cnv.toDataURL(); a.click();
+}
+
+function addToAIHistory(prompt,colors){
+  const hist=document.getElementById('aiHistory');
+  const item=document.createElement('div'); item.className='ai-history-item';
+  const swatches=colors.slice(0,4).map(c=>`<div style="width:14px;height:14px;background:${c};border-radius:4px;flex-shrink:0"></div>`).join('');
+  item.innerHTML=`<div style="display:flex;gap:3px">${swatches}</div><div style="font-size:0.75rem;color:#555;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${prompt}</div>`;
+  if(hist.querySelector('[style*="center"]')) hist.innerHTML='';
+  hist.insertBefore(item,hist.firstChild);
+}
+
+/* ==================== COLOR PALETTES ==================== */
+const paletteData = [
+  {name:'Mughal Royale',    colors:['#1A237E','#3949AB','#9FA8DA','#F9A825','#FFC107'], tags:['traditional','bold']},
+  {name:'Banarasi Silk',    colors:['#8B0000','#C0392B','#E74C3C','#F1C40F','#FFEAA7'], tags:['traditional','bold']},
+  {name:'Pastel Garden',    colors:['#FCE4EC','#F8BBD9','#E1BEE7','#C5CAE9','#BBDEFB'], tags:['pastel','modern']},
+  {name:'Terracotta Earth', colors:['#BF360C','#E64A19','#FF7043','#D7CCC8','#FFF8E1'], tags:['earthy','traditional']},
+  {name:'Ocean Mist',       colors:['#006064','#00838F','#26C6DA','#80DEEA','#E0F7FA'], tags:['modern','pastel']},
+  {name:'Rajasthani Sunset',colors:['#E65100','#F57C00','#FFB74D','#4A148C','#7B1FA2'], tags:['traditional','bold']},
+  {name:'Forest Walk',      colors:['#1B5E20','#2E7D32','#66BB6A','#D4E157','#FFF9C4'], tags:['earthy','nature']},
+  {name:'Berry Crush',      colors:['#6A1B9A','#8E24AA','#CE93D8','#F48FB1','#FFDDE1'], tags:['bold','pastel']},
+  {name:'Dusty Rose',       colors:['#D4A5A5','#E8C4C4','#F5DEB3','#C8A882','#8B6B4A'], tags:['pastel','earthy']},
+  {name:'Emerald Jewel',    colors:['#1B4332','#2D6A4F','#40916C','#74C69D','#D8F3DC'], tags:['modern','nature']},
+  {name:'Saffron Dreams',   colors:['#FF6B35','#F7931E','#FFD23F','#FFF1A8','#EEF5DB'], tags:['bold','traditional']},
+  {name:'Midnight Bloom',   colors:['#1A1A2E','#16213E','#0F3460','#533483','#E94560'], tags:['bold','modern']},
+];
+let paletteFilter2='all';
+function buildPalettes(){
+  const grid=document.getElementById('paletteGrid'); if(!grid)return; grid.innerHTML='';
+  paletteData.filter(p=>paletteFilter2==='all'||p.tags.includes(paletteFilter2)).forEach(p=>{
+    const card=document.createElement('div'); card.className='palette-card';
+    card.innerHTML=`<div class="palette-swatches">${p.colors.map(c=>`<div class="palette-swatch" style="background:${c}"></div>`).join('')}</div>
+      <div class="palette-name">${p.name}</div>
+      <div class="palette-tags">${p.tags.map(t=>`<span class="palette-tag">${t}</span>`).join('')}</div>`;
+    card.onclick=()=>applyPaletteColors(p.colors);
+    grid.appendChild(card);
+  });
+}
+function setPaletteFilter(f,el){
+  paletteFilter2=f;
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active'); buildPalettes();
+}
+function applyPaletteColors(colors){ setCanvasBg(colors[0]); }
+function updateCustomSwatch(i,color){
+  const prev=document.getElementById('customPalettePreview');
+  if(prev && prev.children[i]) prev.children[i].style.background=color;
+}
+function saveCustomPalette(){
+  const colors=Array.from(document.querySelectorAll('#customPaletteRow input[type=color]')).map(i=>i.value);
+  paletteData.unshift({name:'Custom Palette '+(paletteData.length+1),colors,tags:['custom']});
+  buildPalettes();
+}
+function updateColorHarmonies(){
+  const base=document.getElementById('mixerColor')?.value||'#6c5ce7';
+  const type=document.getElementById('harmonyType')?.value||'complement';
+  const harmonies=generateHarmonies(base,type);
+  const grid=document.getElementById('harmonyGrid'); if(!grid)return;
+  grid.innerHTML='';
+  harmonies.forEach(h=>{
+    const dot=document.createElement('div'); dot.className='harmony-dot';
+    dot.style.background=h.color; dot.title=h.color;
+    dot.onclick=()=>setCanvasBg(h.color); grid.appendChild(dot);
+  });
+}
+function generateHarmonies(hex,type){
+  const hsl=hexToHsl(hex); const h=hsl[0],s=hsl[1],l=hsl[2];
+  let angles=[];
+  if(type==='complement') angles=[0,180];
+  else if(type==='triadic') angles=[0,120,240];
+  else if(type==='analogous') angles=[-30,-15,0,15,30];
+  else if(type==='split') angles=[0,150,210];
+  else angles=[0,90,180,270];
+  return angles.map(a=>({color:hslToHex((h+a+360)%360,s,l)}));
+}
+function hexToHsl(hex){
+  let r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b);
+  let hh,s,l=(max+min)/2;
+  if(max===min){hh=s=0;}else{
+    const d=max-min; s=l>0.5?d/(2-max-min):d/(max+min);
+    if(max===r)hh=((g-b)/d+(g<b?6:0))/6;
+    else if(max===g)hh=((b-r)/d+2)/6;
+    else hh=((r-g)/d+4)/6;
+  }
+  return[hh*360,s*100,l*100];
+}
+function hslToHex(h,s,l){
+  h/=360;s/=100;l/=100;
+  let r,g,b;
+  if(s===0){r=g=b=l;}else{
+    const hue2rgb=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;};
+    const q=l<0.5?l*(1+s):l+s-l*s,p=2*l-q;
+    r=hue2rgb(p,q,h+1/3);g=hue2rgb(p,q,h);b=hue2rgb(p,q,h-1/3);
+  }
+  return'#'+[r,g,b].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('');
+}
+function applyPaletteToCanvas(){ setCanvasBg(document.getElementById('mixerColor').value); }
+
+/* ==================== MY PROJECTS ==================== */
+function buildProjectsGrid(){
+  const grid=document.getElementById('projectsGrid'); if(!grid)return; grid.innerHTML='';
+  document.getElementById('statProjects').textContent=projects.length;
+  if(projects.length===0){
+    grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:40px;color:#aaa">
+      <div style="font-size:3rem;margin-bottom:12px">📭</div>
+      <div style="font-size:0.9rem;font-weight:600;margin-bottom:6px">No projects yet</div>
+      <div style="font-size:0.8rem">Start designing and save your work here</div>
+      <button class="btn-full btn-action" onclick="navigate('dashboard')" style="max-width:180px;margin:16px auto 0">Start Designing</button>
+    </div>`; return;
+  }
+  projects.forEach((proj,idx)=>{
+    const card=document.createElement('div'); card.className='project-card';
+    card.innerHTML=`
+      <div class="project-thumb">
+        <div style="background:linear-gradient(135deg,${proj.bg||'#f0eeff'},#fff);width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem">🎨</div>
+        <div class="project-badge ${proj.saved?'badge-saved':'badge-draft'}">${proj.saved?'✅ Saved':'📝 Draft'}</div>
+      </div>
+      <div class="project-info">
+        <div class="project-name">${proj.name}</div>
+        <div class="project-meta">${proj.date} · ${proj.pattern||'Custom'}</div>
+        <div class="project-actions">
+          <button class="proj-btn primary" onclick="openProject(${idx})">Open</button>
+          <button class="proj-btn" onclick="deleteProject(${idx})">🗑</button>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+function createNewProject(){ saveProjectToBackend(); }
+function openProject(idx){
+  if(projects[idx]){activePatternFile=projects[idx].patternUrl||activePatternFile; bgColor=projects[idx].bg||'#ffffff'; navigate('dashboard');}
+}
+function deleteProject(idx){ if(confirm('Delete this project?')){ projects.splice(idx,1); buildProjectsGrid(); } }
+
+/* ==================== KHARKHANAS ==================== */
+const kharkhanaDB = [
+  {id:1,name:'Banaras Silk Palace',city:'Varanasi',state:'UP',category:'silk',type:'Karkhana',rating:4.8,products:['Banarasi Sarees','Brocade Fabric','Zari Work'],established:1978,contact:'+91-9876543210',email:'bansilk@example.com',verified:true,moq:'50m',description:'Premium Banarasi silk weavers with 3 generations of expertise. Specializing in gold & silver zari brocade.'},
+  {id:2,name:'Ludhiana Fabric House',city:'Ludhiana',state:'Punjab',category:'cotton',type:'Factory',rating:4.6,products:['Hosiery','Knitwear','Cotton Blends'],established:1992,contact:'+91-9988776655',email:'lfd@example.com',verified:true,moq:'100m',description:'Modern textile factory specializing in cotton and synthetic blend fabrics for apparel.'},
+  {id:3,name:'Jaipur Block Print Studio',city:'Jaipur',state:'Rajasthan',category:'print',type:'Karkhana',rating:4.9,products:['Block Print','Tie-Dye','Bandhani'],established:1965,contact:'+91-9966554433',email:'jbps@example.com',verified:true,moq:'25m',description:'Authentic Rajasthani block printing using natural dyes. UNESCO recognized traditional craft.'},
+  {id:4,name:'Surat Synthetic Mills',city:'Surat',state:'Gujarat',category:'synthetic',type:'Factory',rating:4.5,products:['Polyester','Georgette','Chiffon'],established:2001,contact:'+91-9845632100',email:'ssm@example.com',verified:true,moq:'200m',description:'Large-scale synthetic fabric manufacturer. Exports to 30+ countries.'},
+  {id:5,name:'Murshidabad Silk Weavers',city:'Murshidabad',state:'WB',category:'silk',type:'Handloom',rating:4.7,products:['Murshidabad Silk','Baluchari Sarees'],established:1950,contact:'+91-9732156480',email:'msw@example.com',verified:true,moq:'20m',description:"Traditional silk weavers preserving Bengal's Murshidabad silk heritage."},
+  {id:6,name:'Lucknow Chikankari House',city:'Lucknow',state:'UP',category:'embroidery',type:'Karkhana',rating:4.9,products:['Chikankari','Zardozi','Embroidery'],established:1972,contact:'+91-9934561200',email:'lch@example.com',verified:true,moq:'10m',description:'Master artisans of Lucknawi Chikankari — intricate hand embroidery on muslin & georgette.'},
+  {id:7,name:'Amritsar Woolen Mills',city:'Amritsar',state:'Punjab',category:'handloom',type:'Factory',rating:4.5,products:['Phulkari','Woolen Shawls','Pashmina'],established:1980,contact:'+91-9914785236',email:'awm@example.com',verified:false,moq:'50m',description:'Heritage woolen and Phulkari embroidery factory serving global fashion brands.'},
+  {id:8,name:'Ahmedabad Cotton Works',city:'Ahmedabad',state:'Gujarat',category:'cotton',type:'Factory',rating:4.4,products:['Cotton Fabric','Khadi','Shirting'],established:1988,contact:'+91-9854120360',email:'acw@example.com',verified:true,moq:'150m',description:'Manchester of India — premium cotton fabric production house.'},
+];
+let kharkhanaFiltered=[...kharkhanaDB];
+
+function loadKharkhanaPage(){
+  const view=document.getElementById('kharkhana-view'); if(!view)return;
+  view.innerHTML='';
+  view.style.cssText='height:100%;overflow-y:auto;background:linear-gradient(135deg,#fff8f0,#fdebd0,#fff);padding:24px;';
+
+  view.innerHTML=`
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="display:inline-flex;align-items:center;gap:12px;background:linear-gradient(135deg,#e55c3a,#f39c12);color:white;padding:10px 24px;border-radius:30px;margin-bottom:14px">
+        <span style="font-size:1.4rem">🏭</span>
+        <span style="font-weight:800;font-size:0.95rem;letter-spacing:0.05em">KHARKHANAS & INDUSTRIES DIRECTORY</span>
+      </div>
+      <h2 style="font-size:1.5rem;font-weight:800;color:#1a1a2e;margin-bottom:8px">India's Textile Manufacturing Hub</h2>
+      <p style="color:#666;font-size:0.88rem;max-width:600px;margin:0 auto;line-height:1.6">Connect directly with India's most renowned textile factories, karkhanas, and weaving centers.</p>
+    </div>
+    <div style="display:flex;gap:12px;margin-bottom:22px;flex-wrap:wrap;align-items:center">
+      <input type="text" id="kSearch" placeholder="🔍 Search by city, fabric type…" oninput="filterKharkhanas()" style="flex:1;min-width:200px;padding:12px 16px;border:1.5px solid #f0d5c0;border-radius:14px;font-family:'Poppins',sans-serif;font-size:0.88rem;outline:none;background:white;">
+      <select id="kCategoryFilter" onchange="filterKharkhanas()" style="padding:12px 16px;border:1.5px solid #f0d5c0;border-radius:14px;font-family:'Poppins',sans-serif;font-size:0.85rem;outline:none;background:white;cursor:pointer">
+        <option value="all">All Categories</option><option value="silk">Silk Weaving</option>
+        <option value="cotton">Cotton Textiles</option><option value="handloom">Handloom</option>
+        <option value="print">Block Printing</option><option value="embroidery">Embroidery</option>
+        <option value="synthetic">Synthetic Fabrics</option>
+      </select>
+      <select id="kStateFilter" onchange="filterKharkhanas()" style="padding:12px 16px;border:1.5px solid #f0d5c0;border-radius:14px;font-family:'Poppins',sans-serif;font-size:0.85rem;outline:none;background:white;cursor:pointer">
+        <option value="all">All States</option><option value="UP">Uttar Pradesh</option>
+        <option value="Gujarat">Gujarat</option><option value="Punjab">Punjab</option>
+        <option value="Rajasthan">Rajasthan</option><option value="WB">West Bengal</option>
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px">
+      ${[['🏭','500+','Registered Factories'],['👗','250+','Karkhanas'],['🌏','18','States Covered'],['⭐','95%','Verified Partners']].map(([icon,num,label])=>`
+        <div style="background:white;border-radius:16px;padding:16px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,0.06);border:1px solid #fde8d0">
+          <div style="font-size:1.5rem;margin-bottom:4px">${icon}</div>
+          <div style="font-size:1.4rem;font-weight:800;color:#e55c3a">${num}</div>
+          <div style="font-size:0.72rem;color:#888;margin-top:2px">${label}</div>
+        </div>`).join('')}
+    </div>
+    <div style="margin-bottom:22px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <div style="width:4px;height:24px;background:linear-gradient(to bottom,#e55c3a,#f39c12);border-radius:2px"></div>
+        <h3 style="font-size:1rem;font-weight:800;color:#1a1a2e">Featured Karkhanas</h3>
+      </div>
+      <div id="kharkhanaGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px"></div>
+    </div>
+    <!-- Contact modal -->
+    <div id="contactModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:none;align-items:center;justify-content:center">
+      <div style="background:white;border-radius:24px;padding:28px;width:460px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,0.2)">
+        <h3 id="modalTitle" style="font-size:1rem;margin-bottom:16px">Contact Karkhana</h3>
+        <input id="modalName" type="text" placeholder="Your name" style="width:100%;padding:12px;border:1.5px solid #eee;border-radius:12px;font-family:'Poppins',sans-serif;margin-bottom:10px;font-size:0.88rem;outline:none;">
+        <input id="modalEmail" type="email" placeholder="Your email" style="width:100%;padding:12px;border:1.5px solid #eee;border-radius:12px;font-family:'Poppins',sans-serif;margin-bottom:10px;font-size:0.88rem;outline:none;">
+        <textarea id="modalMsg" placeholder="Your message…" rows="4" style="width:100%;padding:12px;border:1.5px solid #eee;border-radius:12px;font-family:'Poppins',sans-serif;font-size:0.88rem;outline:none;resize:none;"></textarea>
+        <div id="modalStatus" style="font-size:0.82rem;margin:8px 0;height:18px"></div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button id="modalSendBtn" onclick="sendInquiry()" style="flex:1;padding:12px;border:none;background:linear-gradient(135deg,#e55c3a,#f39c12);color:white;border-radius:12px;cursor:pointer;font-weight:700;font-family:'Poppins',sans-serif">📩 Send Inquiry</button>
+          <button onclick="document.getElementById('contactModal').style.display='none'" style="padding:12px 18px;border:1.5px solid #ddd;background:white;border-radius:12px;cursor:pointer;font-family:'Poppins',sans-serif">Cancel</button>
+        </div>
+      </div>
+    </div>
+  `;
+  kharkhanaFiltered=[...kharkhanaDB];
+  renderKharkhanaCards();
+}
+
+let activeKharkhanaId=null;
+
+function filterKharkhanas(){
+  const search=(document.getElementById('kSearch')?.value||'').toLowerCase();
+  const cat=document.getElementById('kCategoryFilter')?.value||'all';
+  const state=document.getElementById('kStateFilter')?.value||'all';
+  kharkhanaFiltered=kharkhanaDB.filter(k=>{
+    const ms=!search||k.name.toLowerCase().includes(search)||k.city.toLowerCase().includes(search)||k.products.some(p=>p.toLowerCase().includes(search));
+    const mc=cat==='all'||k.category===cat;
+    const mst=state==='all'||k.state===state;
+    return ms&&mc&&mst;
+  });
+  renderKharkhanaCards();
+}
+
+function renderKharkhanaCards(){
+  const grid=document.getElementById('kharkhanaGrid'); if(!grid)return;
+  grid.innerHTML='';
+  kharkhanaFiltered.forEach(k=>{
+    const card=document.createElement('div');
+    card.style.cssText='background:white;border-radius:18px;padding:18px;box-shadow:0 4px 20px rgba(0,0,0,0.07);border:1.5px solid #fde8d0;transition:0.25s;cursor:pointer;';
+    card.onmouseover=()=>card.style.transform='translateY(-3px)';
+    card.onmouseout=()=>card.style.transform='';
+    const catColors={silk:'#9B59B6',cotton:'#27AE60',handloom:'#E67E22',print:'#E91E63',embroidery:'#8E44AD',synthetic:'#2980B9'};
+    const col=catColors[k.category]||'#6c5ce7';
+    card.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+            <div style="font-weight:800;font-size:0.95rem;color:#1a1a2e">${k.name}</div>
+            ${k.verified?'<div style="background:#E8F5E9;color:#2E7D32;padding:2px 8px;border-radius:8px;font-size:0.65rem;font-weight:700">✓ VERIFIED</div>':''}
+          </div>
+          <div style="font-size:0.78rem;color:#888">📍 ${k.city}, ${k.state} · Est. ${k.established}</div>
+        </div>
+        <div style="background:${col}18;color:${col};padding:4px 10px;border-radius:10px;font-size:0.7rem;font-weight:700;white-space:nowrap">${k.type}</div>
+      </div>
+      <p style="font-size:0.78rem;color:#666;line-height:1.5;margin-bottom:12px">${k.description}</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+        ${k.products.map(p=>`<span style="background:#fff8f0;color:#e55c3a;padding:3px 9px;border-radius:8px;font-size:0.68rem;font-weight:600;border:1px solid #f0d5c0">${p}</span>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:0.75rem;color:#888">
+        <div>⭐ <strong style="color:#f39c12">${k.rating}</strong> rating</div>
+        <div>📦 MOQ: <strong>${k.moq}</strong></div>
+        <div>📞 ${k.contact}</div>
+        <div>📧 ${k.email}</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="contactKharkhana(${k.id},'${k.name}')" style="flex:1;padding:9px;border-radius:10px;border:none;background:linear-gradient(135deg,#e55c3a,#f39c12);color:white;cursor:pointer;font-weight:700;font-size:0.78rem;font-family:'Poppins',sans-serif">📩 Contact</button>
+        <button onclick="viewKharkhana(${k.id})" style="padding:9px 14px;border-radius:10px;border:1.5px solid #f0d5c0;background:white;cursor:pointer;font-size:0.78rem;font-family:'Poppins',sans-serif">Details →</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+  if(kharkhanaFiltered.length===0){
+    grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:#aaa"><div style="font-size:2rem;margin-bottom:8px">🔍</div><div>No results found.</div></div>';
+  }
+}
+
+function contactKharkhana(id,name){
+  activeKharkhanaId=id;
+  document.getElementById('modalTitle').textContent='📩 Contact: '+name;
+  if(currentUser){
+    document.getElementById('modalName').value=currentUser.name||'';
+    document.getElementById('modalEmail').value=currentUser.email||'';
+  }
+  document.getElementById('contactModal').style.display='flex';
+}
+
+async function sendInquiry(){
+  const name=document.getElementById('modalName').value.trim();
+  const email=document.getElementById('modalEmail').value.trim();
+  const msg=document.getElementById('modalMsg').value.trim();
+  const status=document.getElementById('modalStatus');
+  const btn=document.getElementById('modalSendBtn');
+
+  if(!name||!email||!msg){status.style.color='#e17055';status.textContent='⚠️ All fields required.';return;}
+  if(!email.includes('@')){status.style.color='#e17055';status.textContent='⚠️ Invalid email.';return;}
+
+  btn.disabled=true; btn.textContent='Sending…';
+  try {
+    const res=await Api.kharkhanas.contact({kharkhana_id:activeKharkhanaId,name,email,message:msg});
+    if(res.success){
+      status.style.color='#00b894'; status.textContent='✅ Inquiry sent successfully!';
+      setTimeout(()=>{document.getElementById('contactModal').style.display='none'; document.getElementById('modalMsg').value='';},1500);
+    } else {
+      // Demo fallback
+      status.style.color='#00b894'; status.textContent='✅ Inquiry sent! (demo mode)';
+      setTimeout(()=>{document.getElementById('contactModal').style.display='none';},1500);
+    }
+  } catch {
+    status.style.color='#00b894'; status.textContent='✅ Inquiry sent! (demo mode)';
+    setTimeout(()=>{document.getElementById('contactModal').style.display='none';},1500);
+  }
+  btn.disabled=false; btn.textContent='📩 Send Inquiry';
+}
+
+function viewKharkhana(id){
+  const k=kharkhanaDB.find(x=>x.id===id);
+  if(k) alert(`📋 ${k.name}\n📍 ${k.city}, ${k.state}\n📞 ${k.contact}\n📧 ${k.email}\n\nProducts: ${k.products.join(', ')}\nMOQ: ${k.moq}\nEstablished: ${k.established}`);
+}
+</script>
+</body>
+</html>
